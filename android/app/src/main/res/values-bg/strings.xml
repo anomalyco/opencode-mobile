@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Адрес на сървъра</string>
     <string name="app_server_form_username">Потребителско име</string>
     <string name="app_server_form_password">Парола (по избор)</string>
+    <string name="app_server_form_code_optional">Код (по избор)</string>
+    <string name="app_server_form_use_password">Използване на парола</string>
+    <string name="app_server_form_use_code">Използване на код</string>
+    <string name="app_server_form_p2p_info">Свързан чрез OpenCode Link с криптиран ключ на устройството.</string>
     <string name="app_server_form_hide_password_description">Скриване на паролата</string>
     <string name="app_server_form_show_password_description">Показване на паролата</string>
     <string name="app_server_form_connect">Свързване</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Сдвояване с %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Свързване с този компютър?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode ще се свърже чрез OpenCode Link и ще превключи към този компютър.</string>
     <string name="app_pairing_confirm_try_one">OpenCode ще опита %1$s и ще превключи към първия адрес, който отговори.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode ще се сдвои с %1$s и ще превключи към него.</string>
     <string name="app_pairing_confirm_try_two">OpenCode ще опита %1$s и %2$s и ще превключи към първия адрес, който отговори.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Свързано с %1$s</string>
-    <string name="app_pairing_invalid_code">Това не е код за сдвояване на OpenCode. Отворете Настройки › Сдвояване в OpenCode Desktop или изпълнете opencode pair --remote, след което сканирайте QR кода или поставете връзката.</string>
+    <string name="app_pairing_invalid_code">Това не е код за сдвояване на OpenCode. Отворете Настройки › Link в OpenCode Desktop или изпълнете opencode link, след което сканирайте QR кода или поставете кода.</string>
     <string name="app_pairing_unusable_address">„%1$s“ от този код за сдвояване не може да се използва: %2$s.</string>
-    <string name="app_pairing_loopback">Сървърът слуша само на localhost, затова този %1$s няма достъп до него. Отворете Настройки › Сдвояване в OpenCode Desktop или изпълнете opencode pair --remote, за да се свържете от всяка мрежа.</string>
+    <string name="app_pairing_loopback">Сървърът слуша само на localhost, така че този %1$s не може да го достигне. Отворете Настройки › Link в OpenCode Desktop или изпълнете opencode link, за да се свържете от всяка мрежа.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Сървърът, към който споделихте, вече не е запазен на това устройство. Свържете се с него отново и споделете пак.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">последно използван</string>
-    <string name="app_server_form_hint_new">За сдвояване поставете връзката, изведена от `opencode pair --remote`, или използвайте адреса и паролата на вашия OpenCode сървър. Потребителското име обикновено е opencode.</string>
+    <string name="app_server_form_hint_new">Свържете се директно чрез HTTP с адрес на сървъра и незадължителен код от `opencode link`, или превключете към парола.</string>
     <string name="app_server_form_hint_edit_paired">Промените се запазват при свързване със сървъра. Този сървър е сдвоен, затова паролата му е токен за сесията. Вместо да я променяте, сканирайте нов код за сдвояване.</string>
+    <string name="app_server_form_hint_edit_p2p">Промените се запазват, след като този сървър се свърже. За да свържете отново този компютър, сканирайте нов код от Настройки › Link или изпълнете `opencode link`.</string>
     <string name="app_server_form_hint_edit">Промените се запазват при свързване със сървъра.</string>
 </resources>

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Սերվերի հասցեն</string>
     <string name="app_server_form_username">Օգտանուն</string>
     <string name="app_server_form_password">Գաղտնաբառ (ըստ ցանկության)</string>
+    <string name="app_server_form_code_optional">Կոդ (ըստ ցանկության)</string>
+    <string name="app_server_form_use_password">Օգտագործել գաղտնաբառ</string>
+    <string name="app_server_form_use_code">Օգտագործել կոդ</string>
+    <string name="app_server_form_p2p_info">Միացված է OpenCode Link-ով՝ սարքի գաղտնագրված բանալիով։</string>
     <string name="app_server_form_hide_password_description">Թաքցնել գաղտնաբառը</string>
     <string name="app_server_form_show_password_description">Ցույց տալ գաղտնաբառը</string>
     <string name="app_server_form_connect">Կապվել</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Զուգակցե՞լ %1$s-ի հետ։</string>
+    <string name="app_pairing_confirm_link_title">Կապե՞լ այս համակարգչի հետ։</string>
+    <string name="app_pairing_confirm_link_message">OpenCode-ը կմիանա OpenCode Link-ով և կանցնի այս համակարգչին։</string>
     <string name="app_pairing_confirm_try_one">OpenCode-ը կփորձի %1$s-ը և կանցնի առաջին պատասխանող հասցեին։</string>
     <string name="app_pairing_confirm_pair_one">OpenCode-ը կզուգակցվի %1$s-ի հետ և կանցնի դրան։</string>
     <string name="app_pairing_confirm_try_two">OpenCode-ը կփորձի %1$s-ը և %2$s-ը ու կանցնի առաջին պատասխանողին։</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Կապվել է %1$s-ի հետ</string>
-    <string name="app_pairing_invalid_code">Դա OpenCode-ի զուգակցման կոդ չէ։ OpenCode Desktop-ում բացեք Կարգավորումներ › Զուգակցում կամ գործարկեք opencode pair --remote հրամանը, ապա սկանավորեք QR կոդը կամ տեղադրեք հղումը։</string>
+    <string name="app_pairing_invalid_code">Սա OpenCode-ի զուգակցման կոդ չէ։ OpenCode Desktop-ում բացեք Կարգավորումներ › Link կամ գործարկեք opencode link, ապա սկանավորեք QR կոդը կամ տեղադրեք կոդը։</string>
     <string name="app_pairing_unusable_address">Չհաջողվեց օգտագործել այս զուգակցման կոդի «%1$s» հասցեն․ այն %2$s։</string>
-    <string name="app_pairing_loopback">Այդ սերվերը լսում է միայն localhost-ում, ուստի այս %1$s-ը չի կարող միանալ դրան։ OpenCode Desktop-ում բացեք Կարգավորումներ › Զուգակցում կամ գործարկեք opencode pair --remote հրամանը՝ ցանկացած ցանցից կապվելու համար։</string>
+    <string name="app_pairing_loopback">Այդ սերվերը լսում է միայն localhost-ում, ուստի այս %1$s-ը չի կարող միանալ դրան։ Ցանկացած ցանցից միանալու համար OpenCode Desktop-ում բացեք Կարգավորումներ › Link կամ գործարկեք opencode link։</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Սերվերը, որի հետ կիսվել եք, այլևս պահված չէ այս սարքում։ Կրկին կապվեք դրան, ապա նորից կիսվեք։</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">վերջին օգտագործումը</string>
-    <string name="app_server_form_hint_new">Զուգակցելու համար տեղադրեք `opencode pair --remote` հրամանի տված հղումը կամ օգտագործեք ձեր OpenCode սերվերի հասցեն ու գաղտնաբառը։ Օգտանունը սովորաբար opencode է։</string>
+    <string name="app_server_form_hint_new">Միացեք ուղղակիորեն HTTP-ով՝ սերվերի հասցեով և `opencode link`-ի կոդով (ըստ ցանկության), կամ անցեք գաղտնաբառի։</string>
     <string name="app_server_form_hint_edit_paired">Փոփոխությունները կպահվեն սերվերին կապվելուց հետո։ Այս սերվերը զուգակցված է, ուստի դրա գաղտնաբառը նիստի թոքեն է․ այն փոխելու փոխարեն սկանավորեք նոր զուգակցման կոդ։</string>
+    <string name="app_server_form_hint_edit_p2p">Փոփոխությունները պահվում են, հենց այս սերվերը միանա։ Այս համակարգիչը կրկին կապելու համար սկանավորեք նոր կոդ Կարգավորումներ › Link բաժնից կամ գործարկեք `opencode link`։</string>
     <string name="app_server_form_hint_edit">Փոփոխությունները կպահվեն սերվերին կապվելուց հետո։</string>
 </resources>

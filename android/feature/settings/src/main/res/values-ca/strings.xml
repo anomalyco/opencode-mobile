@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Enganxa</string>
     <string name="settings_pairing_no_camera_title">No hi ha cap càmera disponible</string>
-    <string name="settings_pairing_no_camera_message">Copia l\'enllaç que mostra `opencode pair` a l\'ordinador i enganxa\'l aquí.</string>
+    <string name="settings_pairing_no_camera_message">Copia el codi o l\'enllaç que mostra `opencode link` al teu ordinador i enganxa\'l aquí.</string>
     <string name="settings_pairing_camera_off_title">L\'accés a la càmera està desactivat</string>
-    <string name="settings_pairing_camera_off_message">Permet l\'accés a la càmera a Configuració per escanejar el codi QR, o enganxa l\'enllaç que mostra `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Permet l\'accés a la càmera a Configuració per escanejar el codi QR, o enganxa el codi o l\'enllaç que mostra `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">No hi ha res per enganxar</string>
-    <string name="settings_pairing_nothing_to_paste_message">El porta-retalls no conté cap enllaç d\'aparellament. Copia l\'enllaç que mostra opencode pair i torna-ho a provar.</string>
+    <string name="settings_pairing_nothing_to_paste_message">El porta-retalls no té cap codi ni enllaç d\'aparellament. Copia el que mostra opencode link i torna-ho a provar.</string>
     <string name="settings_pairing_point_camera">Apunta la càmera al codi QR</string>
     <string name="settings_pairing_paste_link">Enganxa l\'enllaç d\'aparellament</string>
-    <string name="settings_pairing_computer_hint">A l\'ordinador, obre Configuració → Aparellament d\'OpenCode, o executa %1$s en un terminal.</string>
+    <string name="settings_pairing_computer_hint">A l\'altre ordinador, obre Configuració › Enllaç → Enllaça el dispositiu, executa %1$s o escriu /link a la TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnòstic de connexió</string>
     <string name="settings_diagnosis_footer">Comprova la xarxa, el DNS i el port d\'aquest %1$s per veure què impedeix la connexió.</string>

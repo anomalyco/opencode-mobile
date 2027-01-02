@@ -36,6 +36,10 @@
     <string name="app_server_form_address">སར་བར་ཁ་བྱང་།</string>
     <string name="app_server_form_username">ལག་ལེན་པའི་མིང་།</string>
     <string name="app_server_form_password">ཆོག་ཡིག་</string>
+    <string name="app_server_form_code_optional">ཨང་རྟགས་ (གདམ་ཁ་ཅན།)</string>
+    <string name="app_server_form_use_password">ཆོག་ཡིག་ལག་ལེན་འཐབ།</string>
+    <string name="app_server_form_use_code">ཨང་རྟགས་ལག་ལེན་འཐབ།</string>
+    <string name="app_server_form_p2p_info">གསང་བཟོས་ཐབས་འཕྲུལ་ལྡེ་མིག་ལག་ལེན་འཐབ་སྟེ་ OpenCode Link ཐོག་ལས་མཐུད་ཡོདཔ།</string>
     <string name="app_server_form_hide_password_description">ཆོག་ཡིག་སྦ་བཞག</string>
     <string name="app_server_form_show_password_description">ཆོག་ཡིག་སྟོན།</string>
     <string name="app_server_form_connect">མཐུད།</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s དང་ཆ་སྒྲིག་འབད་ནི་ཨིན་ན?</string>
+    <string name="app_pairing_confirm_link_title">གློག་རིག་འདི་དང་འབྲེལ་མཐུད་འབད་ནི་ཨིན་ན?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode འདི་ OpenCode Link ལག་ལེན་འཐབ་སྟེ་མཐུད་ཞིནམ་ལས་ གློག་རིག་འདི་ལུ་སོར་འོང་།</string>
     <string name="app_pairing_confirm_try_one">OpenCode གིས་ %1$s ཚོད་ལྟ་འབད་དེ་ ལན་ཧེ་མ་འབྱོར་མི་ཁ་བྱང་ལུ་སོར་འོང་།</string>
     <string name="app_pairing_confirm_pair_one">OpenCode གིས་ %1$s དང་ཆ་སྒྲིག་འབད་དེ་དེ་ལུ་སོར་འོང་།</string>
     <string name="app_pairing_confirm_try_two">OpenCode གིས་ %1$s དང་ %2$s ཚོད་ལྟ་འབད་དེ་ ལན་ཧེ་མ་འབྱོར་མི་ལུ་སོར་འོང་།</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s ལུ་མཐུད་ཡོདཔ།</string>
-    <string name="app_pairing_invalid_code">འདི་ OpenCode ཆ་སྒྲིག་ཨང་རྟགས་མེན། OpenCode ཌེཀསི་ཊོཔ་ནང་སྒྲིག་སྟངས་ཚུ་ › ཆ་སྒྲིག་འབད་དོ་ཁ་ཕྱེ་ཡང་ན་ opencode pair --remote གཡོག་བཀོལ། དེ་ལས་ QR ཨང་རྟགས་པར་བཤུས་ཡང་ན་འབྲེལ་མཐུད་སྦྱར།</string>
+    <string name="app_pairing_invalid_code">དེ་ OpenCode ཆ་སྒྲིག་ཨང་རྟགས་ཅིག་མེན། OpenCode ཌེཀསི་ཊོཔ་ནང་ སྒྲིག་སྟངས་ › འབྲེལ་མཐུད་ཁ་ཕྱེ་ ཡང་ན་ opencode link གཡོག་བཀོལ་ཞིནམ་ལས་ QR གསང་གྲངས་པར་བཤུས་འབད་ ཡང་ན་ ཨང་རྟགས་སྦྱར།</string>
     <string name="app_pairing_unusable_address">ཆ་སྒྲིག་ཨང་རྟགས་འདི་ནང་གི་ “%1$s” ལག་ལེན་འཐབ་མ་ཚུགས། རྒྱུ་མཚན་: %2$s</string>
-    <string name="app_pairing_loopback">སར་བར་དེ་ localhost གུ་རྐྱངམ་ཅིག་ཉན་དོ་ཡོདཔ་ལས་ %1$s འདི་གིས་དེ་ལུ་འབྲེལ་བ་འཐབ་མི་ཚུགས། ཡོངས་འབྲེལ་ག་འདི་ལས་འབད་རུང་མཐུད་ནིའི་དོན་ལུ་ OpenCode ཌེཀསི་ཊོཔ་ནང་སྒྲིག་སྟངས་ཚུ་ › ཆ་སྒྲིག་འབད་དོ་ཁ་ཕྱེ་ཡང་ན་ opencode pair --remote གཡོག་བཀོལ།</string>
+    <string name="app_pairing_loopback">སར་བར་དེ་ localhost གུ་རྐྱངམ་ཅིག་ཉན་དོ་ཡོདཔ་ལས་ %1$s འདི་གིས་དེ་ལུ་ལྷོད་མི་ཚུགས། ཡོངས་འབྲེལ་གང་རུང་ལས་མཐུད་ནིའི་དོན་ལུ་ OpenCode ཌེཀསི་ཊོཔ་ནང་ སྒྲིག་སྟངས་ › འབྲེལ་མཐུད་ཁ་ཕྱེ་ ཡང་ན་ opencode link གཡོག་བཀོལ།</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">ཁྱོད་ཀྱིས་བགོ་བཤའ་རྐྱབ་སའི་སར་བར་འདི་ ཐབས་འཕྲུལ་འདི་ནང་ད་མེདཔ་ཨིན། དེ་ལུ་ལོག་མཐུད་དེ་ ལོག་བགོ་བཤའ་རྐྱབས།</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">མཇུག་ལག་ལེན་འཐབ་ཡོདཔ།</string>
-    <string name="app_server_form_hint_new">ཆ་སྒྲིག་འབད་ནི་ལུ་ `opencode pair --remote` གིས་སྟོན་མི་འབྲེལ་མཐུད་སྦྱར་ ཡང་ན་ ཁྱོད་ཀྱི་ OpenCode སར་བར་གྱི་ཁ་བྱང་དང་ཆོག་ཡིག་ལག་ལེན་འཐབ། སྤྱིར་བཏང་ལག་ལེན་པའི་མིང་འདི་ opencode ཨིན།</string>
+    <string name="app_server_form_hint_new">སར་བར་ཁ་བྱང་དང་ `opencode link` ལས་གདམ་ཁ་ཅན་གྱི་ཨང་རྟགས་ཐོག་ལས་ HTTP བརྒྱུད་དེ་ཐད་ཀར་མཐུད་ ཡང་ན་ ཆོག་ཡིག་ལུ་སོར།</string>
     <string name="app_server_form_hint_edit_paired">སར་བར་འདི་མཐུདཔ་ད་ བསྒྱུར་བཅོས་ཚུ་སྲུང་བཞག་འོང་། སར་བར་འདི་ཆ་སྒྲིག་འབད་ཡོདཔ་ལས་ དེའི་ཆོག་ཡིག་འདི་ལཱ་ཡུན་གྱི་ངོས་འཛིན་རྟགས་ཨིན། འདི་མ་སོར་བར་ ཆ་སྒྲིག་ཨང་རྟགས་གསརཔ་པར་བཤུས།</string>
+    <string name="app_server_form_hint_edit_p2p">སར་བར་འདི་མཐུད་ཚརཝ་ཅིག་ བསྒྱུར་བཅོས་ཚུ་བསྲུངས་འོང་། གློག་རིག་འདི་ལོག་འབྲེལ་མཐུད་འབད་ནིའི་དོན་ལུ་ སྒྲིག་སྟངས་ › འབྲེལ་མཐུད་ལས་ ཨང་རྟགས་གསརཔ་ཅིག་པར་བཤུས་འབད་ ཡང་ན་ `opencode link` གཡོག་བཀོལ།</string>
     <string name="app_server_form_hint_edit">སར་བར་འདི་མཐུདཔ་ད་ བསྒྱུར་བཅོས་ཚུ་སྲུང་བཞག་འོང་།</string>
 </resources>

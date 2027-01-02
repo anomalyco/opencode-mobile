@@ -123,8 +123,11 @@
     <string name="server_error_load_server_details">Não foi possível carregar os detalhes do servidor</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Este código de emparelhamento expirou ou já foi usado. Links de emparelhamento só funcionam uma vez e expiram rápido — prévias de links no Mensagens ou no Slack podem consumi-los. Obtenha um novo código em Configurações › Emparelhamento no OpenCode Desktop ou execute `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Este código de emparelhamento expirou ou já foi usado. Links de emparelhamento funcionam uma vez e expiram rápido — prévias de links no Mensagens ou no Slack podem consumi-los. Gere um novo código em Configurações › Link no OpenCode Desktop ou execute `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Não foi possível emparelhar porque este servidor não suporta links de emparelhamento. Atualize o OpenCode Desktop ou a CLI no seu computador, ou adicione o servidor manualmente.</string>
+    <string name="server_error_p2p_unavailable">O OpenCode Link não está disponível neste dispositivo. Em vez disso, conecte usando a opção Digitar endereço do servidor.</string>
+    <string name="server_error_p2p_relay_unavailable">Não foi possível conectar ao relay do OpenCode Link. Verifique sua conexão e tente novamente.</string>
+    <string name="server_error_p2p_pair_failed">Não foi possível conectar a esse computador. Gere um novo código em Configurações › Link ou execute `opencode link` e tente novamente.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Digite uma URL HTTP ou HTTPS válida para o servidor.</string>

@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">چسباندن</string>
     <string name="settings_pairing_no_camera_title">دوربین در دسترس نیست</string>
-    <string name="settings_pairing_no_camera_message">پیوندی را که `opencode pair` در رایانه شما نمایش می‌دهد کپی کنید و اینجا بچسبانید.</string>
+    <string name="settings_pairing_no_camera_message">کد یا پیوندی را که `opencode link` در رایانه شما نمایش می‌دهد کپی کنید و اینجا بچسبانید.</string>
     <string name="settings_pairing_camera_off_title">دسترسی به دوربین خاموش است</string>
-    <string name="settings_pairing_camera_off_message">برای اسکن کد QR، دسترسی به دوربین را در تنظیمات مجاز کنید یا پیوندی را که `opencode pair` نمایش می‌دهد بچسبانید.</string>
+    <string name="settings_pairing_camera_off_message">برای اسکن کد QR، دسترسی به دوربین را در تنظیمات مجاز کنید یا کد یا پیوندی را که `opencode link` نمایش می‌دهد بچسبانید.</string>
     <string name="settings_pairing_nothing_to_paste_title">چیزی برای چسباندن نیست</string>
-    <string name="settings_pairing_nothing_to_paste_message">پیوند جفت‌سازی در کلیپ‌بورد شما نیست. پیوندی را که opencode pair نمایش می‌دهد کپی کنید و دوباره تلاش کنید.</string>
+    <string name="settings_pairing_nothing_to_paste_message">کد یا پیوند جفت‌سازی در کلیپ‌بورد شما نیست. موردی را که opencode link نمایش می‌دهد کپی کنید و دوباره تلاش کنید.</string>
     <string name="settings_pairing_point_camera">دوربین را به سمت کد QR بگیرید</string>
     <string name="settings_pairing_paste_link">چسباندن پیوند جفت‌سازی</string>
-    <string name="settings_pairing_computer_hint">در رایانه خود، تنظیمات ← جفت‌سازی را در OpenCode باز کنید یا %1$s را در ترمینال اجرا کنید.</string>
+    <string name="settings_pairing_computer_hint">در رایانه دیگر، تنظیمات › پیوند ← پیوند دستگاه را باز کنید، %1$s را اجرا کنید یا /link را در TUI تایپ کنید.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">عیب‌یابی اتصال</string>
     <string name="settings_diagnosis_footer">شبکه، DNS و پورت این %1$s را بررسی می‌کند تا مشخص شود چه چیزی مانع اتصال است.</string>

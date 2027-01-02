@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Beillesztés</string>
     <string name="settings_pairing_no_camera_title">Nincs elérhető kamera</string>
-    <string name="settings_pairing_no_camera_message">Másolja ki a számítógépen az `opencode pair` által kiírt linket, majd illessze be ide.</string>
+    <string name="settings_pairing_no_camera_message">Másolja ki a számítógépén az `opencode link` által kiírt kódot vagy linket, majd illessze be ide.</string>
     <string name="settings_pairing_camera_off_title">Kamerahozzáférés kikapcsolva</string>
-    <string name="settings_pairing_camera_off_message">A QR-kód beolvasásához engedélyezze a kamerát a Beállításokban, vagy illessze be az `opencode pair` által kiírt linket.</string>
+    <string name="settings_pairing_camera_off_message">Engedélyezze a kamera elérését a Beállításokban a QR-kód beolvasásához, vagy illessze be az `opencode link` által kiírt kódot vagy linket.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nincs mit beilleszteni</string>
-    <string name="settings_pairing_nothing_to_paste_message">A vágólapon nincs párosítási link. Másolja ki az opencode pair által kiírt linket, majd próbálja újra.</string>
+    <string name="settings_pairing_nothing_to_paste_message">A vágólapon nincs párosítási kód vagy link. Másolja ki, amit az opencode link kiír, majd próbálja újra.</string>
     <string name="settings_pairing_point_camera">Irányítsa a kamerát a QR-kódra</string>
     <string name="settings_pairing_paste_link">Párosítási link beillesztése</string>
-    <string name="settings_pairing_computer_hint">A számítógépen nyissa meg az OpenCode Beállítások → Párosítás menüjét, vagy futtassa a terminálban: %1$s.</string>
+    <string name="settings_pairing_computer_hint">A másik számítógépen nyissa meg a Beállítások › Összekapcsolás → Eszköz összekapcsolása menüpontot, futtassa ezt: %1$s, vagy írja be a /link parancsot a TUI-ban.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Kapcsolatdiagnosztika</string>
     <string name="settings_diagnosis_footer">Ellenőrzi ezen %1$s hálózatát, DNS-ét és portját, hogy kiderüljön, mi akadályozza a csatlakozást.</string>

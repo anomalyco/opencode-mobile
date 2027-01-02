@@ -330,14 +330,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Įklijuoti</string>
     <string name="settings_pairing_no_camera_title">Kamera nepasiekiama</string>
-    <string name="settings_pairing_no_camera_message">Nukopijuokite nuorodą, kurią kompiuteryje pateikia `opencode pair`, ir įklijuokite čia.</string>
+    <string name="settings_pairing_no_camera_message">Nukopijuokite komandos `opencode link` kompiuteryje parodytą kodą ar nuorodą, tada įklijuokite čia.</string>
     <string name="settings_pairing_camera_off_title">Prieiga prie kameros išjungta</string>
-    <string name="settings_pairing_camera_off_message">Nustatymuose leiskite naudoti kamerą QR kodui nuskaityti arba įklijuokite nuorodą, kurią pateikia `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Nustatymuose leiskite prieigą prie kameros, kad nuskaitytumėte QR kodą, arba įklijuokite komandos `opencode link` parodytą kodą ar nuorodą.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nėra ką įklijuoti</string>
-    <string name="settings_pairing_nothing_to_paste_message">Mainų srityje nėra susiejimo nuorodos. Nukopijuokite nuorodą, kurią pateikia opencode pair, ir bandykite dar kartą.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Mainų srityje nėra susiejimo kodo ar nuorodos. Nukopijuokite tai, ką parodo opencode link, ir bandykite dar kartą.</string>
     <string name="settings_pairing_point_camera">Nukreipkite kamerą į QR kodą</string>
     <string name="settings_pairing_paste_link">Įklijuoti susiejimo nuorodą</string>
-    <string name="settings_pairing_computer_hint">Kompiuteryje atidarykite OpenCode nustatymus → Susiejimas arba terminale paleiskite %1$s.</string>
+    <string name="settings_pairing_computer_hint">Kitame kompiuteryje atidarykite Nustatymai › Susiejimas → Susieti įrenginį, vykdykite %1$s arba TUI įveskite /link.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Ryšio diagnostika</string>
     <string name="settings_diagnosis_footer">Tikrina tinklą, DNS ir prievadą (%1$s), kad nustatytų, kas trukdo ryšiui.</string>

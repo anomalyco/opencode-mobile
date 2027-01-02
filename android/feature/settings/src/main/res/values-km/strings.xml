@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">បិទភ្ជាប់</string>
     <string name="settings_pairing_no_camera_title">គ្មានកាមេរ៉ា</string>
-    <string name="settings_pairing_no_camera_message">ចម្លងតំណដែល `opencode pair` បង្ហាញលើកុំព្យូទ័ររបស់អ្នក រួចបិទភ្ជាប់នៅទីនេះ។</string>
+    <string name="settings_pairing_no_camera_message">ចម្លងកូដ ឬតំណដែល `opencode link` បង្ហាញលើកុំព្យូទ័ររបស់អ្នក រួចបិទភ្ជាប់នៅទីនេះ។</string>
     <string name="settings_pairing_camera_off_title">ការចូលប្រើកាមេរ៉ាត្រូវបានបិទ</string>
-    <string name="settings_pairing_camera_off_message">អនុញ្ញាតឱ្យប្រើកាមេរ៉ាក្នុងការកំណត់ ដើម្បីស្កេនកូដ QR ឬបិទភ្ជាប់តំណដែល `opencode pair` បង្ហាញ។</string>
+    <string name="settings_pairing_camera_off_message">អនុញ្ញាតឱ្យប្រើកាមេរ៉ាក្នុងការកំណត់ ដើម្បីស្កេនកូដ QR ឬបិទភ្ជាប់កូដ ឬតំណដែល `opencode link` បង្ហាញ។</string>
     <string name="settings_pairing_nothing_to_paste_title">គ្មានអ្វីសម្រាប់បិទភ្ជាប់</string>
-    <string name="settings_pairing_nothing_to_paste_message">ក្ដារតម្បៀតខ្ទាស់របស់អ្នកគ្មានតំណផ្គូផ្គងទេ។ ចម្លងតំណដែល opencode pair បង្ហាញ រួចព្យាយាមម្តងទៀត។</string>
+    <string name="settings_pairing_nothing_to_paste_message">ក្ដារតម្បៀតខ្ទាស់របស់អ្នកមិនមានកូដ ឬតំណផ្គូផ្គងទេ។ ចម្លងកូដ ឬតំណដែល opencode link បង្ហាញ រួចព្យាយាមម្តងទៀត។</string>
     <string name="settings_pairing_point_camera">តម្រង់កាមេរ៉ាទៅកូដ QR</string>
     <string name="settings_pairing_paste_link">បិទភ្ជាប់តំណផ្គូផ្គង</string>
-    <string name="settings_pairing_computer_hint">នៅលើកុំព្យូទ័រ បើកការកំណត់ → កំពុងផ្គូផ្គង របស់ OpenCode ឬដំណើរការ %1$s ក្នុងស្ថានីយ។</string>
+    <string name="settings_pairing_computer_hint">នៅលើកុំព្យូទ័រមួយទៀត បើក ការកំណត់ › ភ្ជាប់ → ភ្ជាប់ឧបករណ៍, ដំណើរការ %1$s ឬវាយ /link ក្នុង TUI។</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">ការវិនិច្ឆ័យការតភ្ជាប់</string>
     <string name="settings_diagnosis_footer">ពិនិត្យបណ្តាញ, DNS និងច្រករបស់%1$sនេះ ដើម្បីរកមើលអ្វីដែលកំពុងរារាំងការតភ្ជាប់។</string>

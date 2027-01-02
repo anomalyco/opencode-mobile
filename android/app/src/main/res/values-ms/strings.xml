@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Alamat pelayan</string>
     <string name="app_server_form_username">Nama pengguna</string>
     <string name="app_server_form_password">Kata laluan (pilihan)</string>
+    <string name="app_server_form_code_optional">Kod (pilihan)</string>
+    <string name="app_server_form_use_password">Gunakan kata laluan</string>
+    <string name="app_server_form_use_code">Gunakan kod</string>
+    <string name="app_server_form_p2p_info">Disambungkan dengan OpenCode Link menggunakan kunci peranti yang disulitkan.</string>
     <string name="app_server_form_hide_password_description">Sembunyi kata laluan</string>
     <string name="app_server_form_show_password_description">Tunjukkan kata laluan</string>
     <string name="app_server_form_connect">Sambung</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Berpasangan dengan %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Pautkan dengan komputer ini?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode akan menyambung menggunakan OpenCode Link dan beralih ke komputer ini.</string>
     <string name="app_pairing_confirm_try_one">OpenCode akan mencuba %1$s dan beralih ke alamat pertama yang memberi respons.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode akan berpasangan dengan %1$s dan beralih kepadanya.</string>
     <string name="app_pairing_confirm_try_two">OpenCode akan mencuba %1$s dan %2$s dan beralih ke alamat pertama yang memberi respons.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Disambungkan ke %1$s</string>
-    <string name="app_pairing_invalid_code">Itu bukan kod pemasangan OpenCode. Buka Tetapan › Memasangkan dalam OpenCode Desktop atau jalankan opencode pair --remote, kemudian imbas kod QR atau tampal pautan.</string>
+    <string name="app_pairing_invalid_code">Itu bukan kod pasangan OpenCode. Buka Tetapan › Pautan dalam OpenCode Desktop atau jalankan opencode link, kemudian imbas kod QR atau tampal kod tersebut.</string>
     <string name="app_pairing_unusable_address">Tidak dapat menggunakan “%1$s” daripada kod pemasangan ini: ia %2$s.</string>
-    <string name="app_pairing_loopback">Pelayan itu hanya mendengar pada localhost, jadi %1$s ini tidak dapat mencapainya. Buka Tetapan › Memasangkan dalam OpenCode Desktop atau jalankan opencode pair --remote untuk menyambung dari mana-mana rangkaian.</string>
+    <string name="app_pairing_loopback">Pelayan itu hanya mendengar pada localhost, jadi %1$s ini tidak dapat mencapainya. Buka Tetapan › Pautan dalam OpenCode Desktop atau jalankan opencode link untuk menyambung dari mana-mana rangkaian.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Pelayan yang anda kongsikan item kepadanya tidak lagi disimpan pada peranti ini. Sambung semula, kemudian kongsi lagi.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">kali terakhir digunakan</string>
-    <string name="app_server_form_hint_new">Tampal pautan yang dipaparkan oleh `opencode pair --remote` untuk berpasangan, atau gunakan alamat dan kata laluan pelayan OpenCode anda. Nama pengguna biasanya opencode.</string>
+    <string name="app_server_form_hint_new">Sambung terus melalui HTTP dengan alamat pelayan dan kod pilihan daripada `opencode link`, atau tukar kepada kata laluan.</string>
     <string name="app_server_form_hint_edit_paired">Perubahan disimpan setelah pelayan ini disambungkan. Pelayan ini telah dipasangkan, jadi kata laluannya ialah token sesi; imbas kod pemasangan baharu dan bukannya menukarnya.</string>
+    <string name="app_server_form_hint_edit_p2p">Perubahan akan disimpan sebaik sahaja pelayan ini bersambung. Untuk memautkan semula komputer ini, imbas kod baharu daripada Tetapan › Pautan atau jalankan `opencode link`.</string>
     <string name="app_server_form_hint_edit">Perubahan disimpan setelah pelayan ini disambungkan.</string>
 </resources>

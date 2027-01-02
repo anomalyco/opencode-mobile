@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">टाँस्नुहोस्</string>
     <string name="settings_pairing_no_camera_title">क्यामेरा उपलब्ध छैन</string>
-    <string name="settings_pairing_no_camera_message">कम्प्युटरमा `opencode pair` ले देखाएको लिङ्क प्रतिलिपि गरेर यहाँ टाँस्नुहोस्।</string>
+    <string name="settings_pairing_no_camera_message">तपाईंको कम्प्युटरमा `opencode link` ले देखाउने कोड वा लिङ्क प्रतिलिपि गरेर यहाँ टाँस्नुहोस्।</string>
     <string name="settings_pairing_camera_off_title">क्यामेराको अनुमति बन्द छ</string>
-    <string name="settings_pairing_camera_off_message">QR कोड स्क्यान गर्न सेटिङहरूमा क्यामेराको अनुमति दिनुहोस्, वा `opencode pair` ले देखाएको लिङ्क टाँस्नुहोस्।</string>
+    <string name="settings_pairing_camera_off_message">QR कोड स्क्यान गर्न सेटिङहरूमा क्यामेराको अनुमति दिनुहोस्, वा `opencode link` ले देखाउने कोड वा लिङ्क टाँस्नुहोस्।</string>
     <string name="settings_pairing_nothing_to_paste_title">टाँस्न केही छैन</string>
-    <string name="settings_pairing_nothing_to_paste_message">क्लिपबोर्डमा जोड्ने लिङ्क छैन। opencode pair ले देखाएको लिङ्क प्रतिलिपि गरेर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="settings_pairing_nothing_to_paste_message">तपाईंको क्लिपबोर्डमा जोड्ने कोड वा लिङ्क छैन। opencode link ले देखाउने कोड वा लिङ्क प्रतिलिपि गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="settings_pairing_point_camera">क्यामेरा QR कोडतिर फर्काउनुहोस्</string>
     <string name="settings_pairing_paste_link">जोड्ने लिङ्क टाँस्नुहोस्</string>
-    <string name="settings_pairing_computer_hint">कम्प्युटरमा OpenCode को सेटिङहरू → जोड्दै खोल्नुहोस्, वा टर्मिनलमा %1$s चलाउनुहोस्।</string>
+    <string name="settings_pairing_computer_hint">अर्को कम्प्युटरमा सेटिङहरू › लिङ्क → यन्त्र लिङ्क खोल्नुहोस्, %1$s चलाउनुहोस्, वा TUI मा /link टाइप गर्नुहोस्।</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">जडान निदान</string>
     <string name="settings_diagnosis_footer">जडान रोक्ने कारण पत्ता लगाउन यो %1$s को नेटवर्क, DNS र पोर्ट जाँच गर्छ।</string>

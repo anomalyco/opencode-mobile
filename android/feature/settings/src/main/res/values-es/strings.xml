@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Pegar</string>
     <string name="settings_pairing_no_camera_title">No hay cámara disponible</string>
-    <string name="settings_pairing_no_camera_message">Copia el enlace que muestra `opencode pair` en tu ordenador y pégalo aquí.</string>
+    <string name="settings_pairing_no_camera_message">Copia el código o enlace que muestra `opencode link` en tu equipo y pégalo aquí.</string>
     <string name="settings_pairing_camera_off_title">Acceso a la cámara desactivado</string>
-    <string name="settings_pairing_camera_off_message">Permite el acceso a la cámara en Ajustes para escanear el código QR, o pega el enlace que muestra `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Permite el acceso a la cámara en Ajustes para escanear el código QR, o pega el código o enlace que muestra `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">No hay nada que pegar</string>
-    <string name="settings_pairing_nothing_to_paste_message">El portapapeles no contiene un enlace de emparejamiento. Copia el enlace que muestra opencode pair y vuelve a intentarlo.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Tu portapapeles no tiene un código o enlace de emparejamiento. Copia el que muestra opencode link y vuelve a intentarlo.</string>
     <string name="settings_pairing_point_camera">Apunta la cámara al código QR</string>
     <string name="settings_pairing_paste_link">Pegar enlace de emparejamiento</string>
-    <string name="settings_pairing_computer_hint">En tu ordenador, abre Ajustes → Emparejamiento en OpenCode o ejecuta %1$s en un terminal.</string>
+    <string name="settings_pairing_computer_hint">En el otro equipo, abre Ajustes › Vincular → Vincular dispositivo, ejecuta %1$s o escribe /link en la TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnóstico de conexión</string>
     <string name="settings_diagnosis_footer">Comprueba la red, el DNS y el puerto de tu %1$s para ver qué impide la conexión.</string>

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">អាសយដ្ឋានម៉ាស៊ីនមេ</string>
     <string name="app_server_form_username">ឈ្មោះអ្នកប្រើ</string>
     <string name="app_server_form_password">ពាក្យសម្ងាត់ (ជាជម្រើស)</string>
+    <string name="app_server_form_code_optional">កូដ (ជាជម្រើស)</string>
+    <string name="app_server_form_use_password">ប្រើពាក្យសម្ងាត់</string>
+    <string name="app_server_form_use_code">ប្រើកូដ</string>
+    <string name="app_server_form_p2p_info">បានភ្ជាប់តាមរយៈ OpenCode Link ដោយប្រើសោឧបករណ៍ដែលបានអ៊ិនគ្រីប។</string>
     <string name="app_server_form_hide_password_description">លាក់ពាក្យសម្ងាត់</string>
     <string name="app_server_form_show_password_description">បង្ហាញពាក្យសម្ងាត់</string>
     <string name="app_server_form_connect">ភ្ជាប់</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">ផ្គូផ្គងជាមួយ %1$s?</string>
+    <string name="app_pairing_confirm_link_title">ភ្ជាប់ជាមួយកុំព្យូទ័រនេះ?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode នឹងភ្ជាប់តាមរយៈ OpenCode Link ហើយប្តូរទៅកុំព្យូទ័រនេះ។</string>
     <string name="app_pairing_confirm_try_one">OpenCode នឹងសាកល្បង %1$s ហើយប្តូរទៅអាសយដ្ឋានដំបូងដែលឆ្លើយតប។</string>
     <string name="app_pairing_confirm_pair_one">OpenCode នឹងផ្គូផ្គងជាមួយ %1$s ហើយប្តូរទៅវា។</string>
     <string name="app_pairing_confirm_try_two">OpenCode នឹងសាកល្បង %1$s និង %2$s ហើយប្តូរទៅអាសយដ្ឋានដំបូងដែលឆ្លើយតប។</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">បានភ្ជាប់ទៅ %1$s</string>
-    <string name="app_pairing_invalid_code">នោះមិនមែនជាកូដផ្គូផ្គង OpenCode ទេ។ បើក ការកំណត់ › ការផ្គូផ្គង ក្នុង OpenCode ដេស្កតុប ឬដំណើរការ opencode pair --remote រួចស្កេនកូដ QR ឬបិទភ្ជាប់តំណ។</string>
+    <string name="app_pairing_invalid_code">នោះមិនមែនជាកូដផ្គូផ្គង OpenCode ទេ។ បើក ការកំណត់ › Link ក្នុង OpenCode Desktop ឬដំណើរការ opencode link រួចស្កេនកូដ QR ឬបិទភ្ជាប់កូដ។</string>
     <string name="app_pairing_unusable_address">មិនអាចប្រើ “%1$s” ពីកូដផ្គូផ្គងនេះបានទេ៖ វា%2$s។</string>
-    <string name="app_pairing_loopback">ម៉ាស៊ីនមេនោះទទួលការភ្ជាប់តែលើ localhost ប៉ុណ្ណោះ ដូច្នេះ %1$s នេះមិនអាចភ្ជាប់ទៅបានទេ។ បើក ការកំណត់ › ការផ្គូផ្គង ក្នុង OpenCode ដេស្កតុប ឬដំណើរការ opencode pair --remote ដើម្បីភ្ជាប់ពីបណ្តាញណាក៏បាន។</string>
+    <string name="app_pairing_loopback">ម៉ាស៊ីនមេនោះទទួលការភ្ជាប់តែលើ localhost ប៉ុណ្ណោះ ដូច្នេះ %1$s នេះមិនអាចភ្ជាប់ទៅវាបានទេ។ បើក ការកំណត់ › Link ក្នុង OpenCode Desktop ឬដំណើរការ opencode link ដើម្បីភ្ជាប់ពីបណ្តាញណាមួយ។</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">ម៉ាស៊ីនមេដែលអ្នកបានចែករំលែកទៅ លែងត្រូវបានរក្សាទុកលើឧបករណ៍នេះហើយ។ ភ្ជាប់ទៅវាម្តងទៀត រួចចែករំលែកម្តងទៀត។</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">បានប្រើចុងក្រោយ</string>
-    <string name="app_server_form_hint_new">បិទភ្ជាប់តំណដែល `opencode pair --remote` បង្ហាញ ដើម្បីផ្គូផ្គង ឬប្រើអាសយដ្ឋាន និងពាក្យសម្ងាត់ដែលម៉ាស៊ីនមេ OpenCode របស់អ្នកប្រើ។ ជាទូទៅ ឈ្មោះអ្នកប្រើគឺ opencode។</string>
+    <string name="app_server_form_hint_new">ភ្ជាប់ដោយផ្ទាល់តាម HTTP ដោយប្រើអាសយដ្ឋានម៉ាស៊ីនមេ និងកូដជាជម្រើសពី `opencode link` ឬប្តូរទៅប្រើពាក្យសម្ងាត់។</string>
     <string name="app_server_form_hint_edit_paired">ការផ្លាស់ប្តូរនឹងត្រូវបានរក្សាទុក ពេលភ្ជាប់ទៅម៉ាស៊ីនមេនេះបាន។ ម៉ាស៊ីនមេនេះបានផ្គូផ្គងរួច ដូច្នេះពាក្យសម្ងាត់របស់វាជាថូខឹនសម័យ។ សូមស្កេនកូដផ្គូផ្គងថ្មី ជំនួសឱ្យការប្តូរពាក្យសម្ងាត់។</string>
+    <string name="app_server_form_hint_edit_p2p">ការផ្លាស់ប្តូរនឹងត្រូវបានរក្សាទុកពេលម៉ាស៊ីនមេនេះភ្ជាប់។ ដើម្បីភ្ជាប់កុំព្យូទ័រនេះឡើងវិញ សូមស្កេនកូដថ្មីពី ការកំណត់ › Link ឬដំណើរការ `opencode link`។</string>
     <string name="app_server_form_hint_edit">ការផ្លាស់ប្តូរនឹងត្រូវបានរក្សាទុក ពេលភ្ជាប់ទៅម៉ាស៊ីនមេនេះបាន។</string>
 </resources>

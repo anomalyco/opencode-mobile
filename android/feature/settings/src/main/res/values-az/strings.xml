@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Yapışdır</string>
     <string name="settings_pairing_no_camera_title">Əlçatan kamera yoxdur</string>
-    <string name="settings_pairing_no_camera_message">Kompüterinizdə `opencode pair` əmrinin göstərdiyi linki kopyalayıb bura yapışdırın.</string>
+    <string name="settings_pairing_no_camera_message">Kompüterinizdə `opencode link` əmrinin göstərdiyi kodu və ya linki kopyalayın, sonra bura yapışdırın.</string>
     <string name="settings_pairing_camera_off_title">Kamera icazəsi bağlıdır</string>
-    <string name="settings_pairing_camera_off_message">QR kodu skan etmək üçün Tənzimləmələrdə kameraya icazə verin və ya `opencode pair` əmrinin göstərdiyi linki yapışdırın.</string>
+    <string name="settings_pairing_camera_off_message">QR kodu skan etmək üçün Tənzimləmələrdə kameraya icazə verin, yaxud `opencode link` əmrinin göstərdiyi kodu və ya linki yapışdırın.</string>
     <string name="settings_pairing_nothing_to_paste_title">Yapışdırılacaq heç nə yoxdur</string>
-    <string name="settings_pairing_nothing_to_paste_message">Buferdə cütləşdirmə linki yoxdur. opencode pair əmrinin göstərdiyi linki kopyalayıb yenidən cəhd edin.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Buferinizdə cütləşdirmə kodu və ya linki yoxdur. opencode link əmrinin göstərdiyini kopyalayın, sonra yenidən cəhd edin.</string>
     <string name="settings_pairing_point_camera">Kameranı QR koda yönəldin</string>
     <string name="settings_pairing_paste_link">Cütləşdirmə linkini yapışdır</string>
-    <string name="settings_pairing_computer_hint">Kompüterinizdə OpenCode tətbiqində Tənzimləmələr → Cütləşdirmə bölməsini açın və ya terminalda %1$s əmrini işlədin.</string>
+    <string name="settings_pairing_computer_hint">Digər kompüterdə Tənzimləmələr › Əlaqələndirmə → Cihazı əlaqələndir bölməsini açın, %1$s əmrini işə salın və ya TUI-də /link yazın.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Əlaqə diaqnostikası</string>
     <string name="settings_diagnosis_footer">Bu %1$s üçün şəbəkə, DNS və portu yoxlayaraq əlaqəyə nəyin mane olduğunu tapır.</string>

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">सर्भर ठेगाना</string>
     <string name="app_server_form_username">प्रयोगकर्ता नाम</string>
     <string name="app_server_form_password">पासवर्ड (वैकल्पिक)</string>
+    <string name="app_server_form_code_optional">कोड (वैकल्पिक)</string>
+    <string name="app_server_form_use_password">पासवर्ड प्रयोग गर्नुहोस्</string>
+    <string name="app_server_form_use_code">कोड प्रयोग गर्नुहोस्</string>
+    <string name="app_server_form_p2p_info">इन्क्रिप्ट गरिएको यन्त्र कुञ्जी प्रयोग गरी OpenCode Link मार्फत जडान भएको।</string>
     <string name="app_server_form_hide_password_description">पासवर्ड लुकाउनुहोस्</string>
     <string name="app_server_form_show_password_description">पासवर्ड देखाउनुहोस्</string>
     <string name="app_server_form_connect">जडान गर्नुहोस्</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s सँग जोड्ने?</string>
+    <string name="app_pairing_confirm_link_title">यो कम्प्युटरसँग लिङ्क गर्ने?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode ले OpenCode Link प्रयोग गरी जडान गर्नेछ र यो कम्प्युटरमा स्विच गर्नेछ।</string>
     <string name="app_pairing_confirm_try_one">OpenCode ले %1$s मा प्रयास गर्नेछ र पहिले जवाफ दिने ठेगानामा सर्नेछ।</string>
     <string name="app_pairing_confirm_pair_one">OpenCode ले %1$s सँग जोडेर त्यसमा सर्नेछ।</string>
     <string name="app_pairing_confirm_try_two">OpenCode ले %1$s र %2$s मा प्रयास गर्नेछ र पहिले जवाफ दिने ठेगानामा सर्नेछ।</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s सँग जडान भयो</string>
-    <string name="app_pairing_invalid_code">त्यो OpenCode जोड्ने कोड होइन। OpenCode डेस्कटपमा सेटिङहरू › जोड्दै खोल्नुहोस् वा opencode pair --remote चलाउनुहोस्, अनि QR कोड स्क्यान गर्नुहोस् वा लिङ्क टाँस्नुहोस्।</string>
+    <string name="app_pairing_invalid_code">त्यो OpenCode जोडी कोड होइन। OpenCode डेस्कटपमा सेटिङहरू › लिङ्क खोल्नुहोस् वा opencode link चलाउनुहोस्, त्यसपछि QR कोड स्क्यान गर्नुहोस् वा कोड टाँस्नुहोस्।</string>
     <string name="app_pairing_unusable_address">यो जोड्ने कोडको “%1$s” प्रयोग गर्न सकिएन: यो %2$s।</string>
-    <string name="app_pairing_loopback">त्यो सर्भर localhost मा मात्र सुन्छ, त्यसैले यो %1$s त्यसमा पुग्न सक्दैन। कुनै पनि नेटवर्कबाट जडान गर्न OpenCode डेस्कटपमा सेटिङहरू › जोड्दै खोल्नुहोस् वा opencode pair --remote चलाउनुहोस्।</string>
+    <string name="app_pairing_loopback">त्यो सर्भर localhost मा मात्र चल्छ, त्यसैले यो %1$s बाट त्यहाँ पुग्न सकिँदैन। कुनै पनि नेटवर्कबाट जडान गर्न OpenCode डेस्कटपमा सेटिङहरू › लिङ्क खोल्नुहोस् वा opencode link चलाउनुहोस्।</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">तपाईंले साझा गरेको सर्भर अब यो उपकरणमा सुरक्षित छैन। त्यसमा फेरि जडान गरेर पुनः साझा गर्नुहोस्।</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">पछिल्लो प्रयोग</string>
-    <string name="app_server_form_hint_new">जोड्न `opencode pair --remote` ले देखाएको लिङ्क टाँस्नुहोस्, वा तपाईंको OpenCode सर्भरको ठेगाना र पासवर्ड प्रयोग गर्नुहोस्। प्रयोगकर्ता नाम प्रायः opencode हुन्छ।</string>
+    <string name="app_server_form_hint_new">सर्भर ठेगाना र `opencode link` बाट प्राप्त वैकल्पिक कोड प्रयोग गरी सिधै HTTP मार्फत जडान गर्नुहोस्, वा पासवर्डमा स्विच गर्नुहोस्।</string>
     <string name="app_server_form_hint_edit_paired">यो सर्भर जडान भएपछि परिवर्तनहरू सुरक्षित हुन्छन्। यो सर्भर कोडबाट जोडिएको थियो, त्यसैले यसको पासवर्ड सत्र टोकन हो; यसलाई बदल्नुको सट्टा नयाँ जोड्ने कोड स्क्यान गर्नुहोस्।</string>
+    <string name="app_server_form_hint_edit_p2p">यो सर्भर जडान भएपछि परिवर्तनहरू सुरक्षित हुन्छन्। यो कम्प्युटरलाई फेरि लिङ्क गर्न सेटिङहरू › लिङ्कबाट नयाँ कोड स्क्यान गर्नुहोस् वा `opencode link` चलाउनुहोस्।</string>
     <string name="app_server_form_hint_edit">यो सर्भर जडान भएपछि परिवर्तनहरू सुरक्षित हुन्छन्।</string>
 </resources>

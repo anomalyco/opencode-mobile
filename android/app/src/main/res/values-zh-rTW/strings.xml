@@ -36,6 +36,10 @@
     <string name="app_server_form_address">伺服器 URL</string>
     <string name="app_server_form_username">使用者名稱</string>
     <string name="app_server_form_password">密碼（選填）</string>
+    <string name="app_server_form_code_optional">配對碼（選填）</string>
+    <string name="app_server_form_use_password">使用密碼</string>
+    <string name="app_server_form_use_code">使用配對碼</string>
+    <string name="app_server_form_p2p_info">已透過 OpenCode Link 使用加密裝置金鑰連線。</string>
     <string name="app_server_form_hide_password_description">隱藏密碼</string>
     <string name="app_server_form_show_password_description">顯示密碼</string>
     <string name="app_server_form_connect">連線</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">與 %1$s 配對？</string>
+    <string name="app_pairing_confirm_link_title">與這台電腦連結？</string>
+    <string name="app_pairing_confirm_link_message">OpenCode 將透過 OpenCode Link 連線並切換至這台電腦。</string>
     <string name="app_pairing_confirm_try_one">OpenCode 會嘗試連線至 %1$s，並切換至最先回應的位址。</string>
     <string name="app_pairing_confirm_pair_one">OpenCode 會與 %1$s 配對並切換至該伺服器。</string>
     <string name="app_pairing_confirm_try_two">OpenCode 會嘗試連線至 %1$s 和 %2$s，並切換至最先回應的位址。</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">已連線至 %1$s</string>
-    <string name="app_pairing_invalid_code">這不是 OpenCode 配對碼。請在 OpenCode 桌面版開啟「設定 › 配對」或執行 opencode pair --remote，再掃描 QR 碼或貼上連結。</string>
+    <string name="app_pairing_invalid_code">這不是 OpenCode 配對碼。請在 OpenCode 桌面版中開啟「設定 › 連結」或執行 opencode link，然後掃描 QR 碼或貼上配對碼。</string>
     <string name="app_pairing_unusable_address">無法使用此配對碼中的「%1$s」：該位址%2$s。</string>
-    <string name="app_pairing_loopback">這個伺服器僅監聽 localhost，因此這台%1$s無法連線。請在 OpenCode 桌面版開啟「設定 › 配對」或執行 opencode pair --remote，即可從任何網路連線。</string>
+    <string name="app_pairing_loopback">該伺服器僅監聽 localhost，因此這台 %1$s 無法連線。請在 OpenCode 桌面版中開啟「設定 › 連結」或執行 opencode link，即可從任何網路連線。</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">此裝置已不再儲存你分享內容的目標伺服器。請重新連線後再分享一次。</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">上次使用</string>
-    <string name="app_server_form_hint_new">貼上 `opencode pair --remote` 輸出的連結來配對，或使用 OpenCode 伺服器的位址和密碼。使用者名稱通常是 opencode。</string>
+    <string name="app_server_form_hint_new">使用伺服器 URL 和選填的 `opencode link` 配對碼透過 HTTP 直接連線，或改用密碼。</string>
     <string name="app_server_form_hint_edit_paired">連線至此伺服器後才會儲存變更。此伺服器已配對，密碼是工作階段權杖；請掃描新的配對碼，不要直接修改密碼。</string>
+    <string name="app_server_form_hint_edit_p2p">此伺服器連線後將會儲存變更。若要重新連結這台電腦，請從「設定 › 連結」掃描新的配對碼，或執行 `opencode link`。</string>
     <string name="app_server_form_hint_edit">連線至此伺服器後才會儲存變更。</string>
 </resources>

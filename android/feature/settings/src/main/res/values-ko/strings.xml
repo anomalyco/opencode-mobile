@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">붙여넣기</string>
     <string name="settings_pairing_no_camera_title">사용 가능한 카메라 없음</string>
-    <string name="settings_pairing_no_camera_message">컴퓨터에서 `opencode pair`가 출력한 링크를 복사해 여기에 붙여넣으세요.</string>
+    <string name="settings_pairing_no_camera_message">컴퓨터에서 `opencode link`가 출력한 코드나 링크를 복사해 여기에 붙여넣으세요.</string>
     <string name="settings_pairing_camera_off_title">카메라 접근 꺼짐</string>
-    <string name="settings_pairing_camera_off_message">설정에서 카메라 접근을 허용해 QR 코드를 스캔하거나, `opencode pair`가 출력한 링크를 붙여넣으세요.</string>
+    <string name="settings_pairing_camera_off_message">설정에서 카메라 접근을 허용해 QR 코드를 스캔하거나, `opencode link`가 출력한 코드나 링크를 붙여넣으세요.</string>
     <string name="settings_pairing_nothing_to_paste_title">붙여넣을 내용 없음</string>
-    <string name="settings_pairing_nothing_to_paste_message">클립보드에 페어링 링크가 없어요. opencode pair가 출력한 링크를 복사한 뒤 다시 시도하세요.</string>
+    <string name="settings_pairing_nothing_to_paste_message">클립보드에 페어링 코드나 링크가 없어요. opencode link가 출력한 코드나 링크를 복사한 뒤 다시 시도하세요.</string>
     <string name="settings_pairing_point_camera">카메라로 QR 코드를 비추세요</string>
     <string name="settings_pairing_paste_link">페어링 링크 붙여넣기</string>
-    <string name="settings_pairing_computer_hint">컴퓨터에서 OpenCode의 설정 → 페어링을 열거나 터미널에서 %1$s 명령을 실행하세요.</string>
+    <string name="settings_pairing_computer_hint">다른 컴퓨터에서 설정 › 연결 → 기기 연결을 열거나, %1$s 명령어를 실행하거나, TUI에서 /link를 입력하세요.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">연결 진단</string>
     <string name="settings_diagnosis_footer">이 %1$s의 네트워크, DNS, 포트를 확인해 연결을 막는 원인을 찾아요.</string>

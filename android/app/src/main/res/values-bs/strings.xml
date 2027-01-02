@@ -36,6 +36,10 @@
     <string name="app_server_form_address">URL servera</string>
     <string name="app_server_form_username">Korisničko ime</string>
     <string name="app_server_form_password">Lozinka (opcionalno)</string>
+    <string name="app_server_form_code_optional">Kod (opcionalno)</string>
+    <string name="app_server_form_use_password">Koristi lozinku</string>
+    <string name="app_server_form_use_code">Koristi kod</string>
+    <string name="app_server_form_p2p_info">Povezano putem OpenCode Linka koristeći šifrirani ključ uređaja.</string>
     <string name="app_server_form_hide_password_description">Sakrij lozinku</string>
     <string name="app_server_form_show_password_description">Prikaži lozinku</string>
     <string name="app_server_form_connect">Poveži se</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Upariti se sa %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Povezati se s ovim računarom?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode će se povezati putem OpenCode Linka i prebaciti na ovaj računar.</string>
     <string name="app_pairing_confirm_try_one">OpenCode će pokušati %1$s i prebaciti se na prvu adresu koja odgovori.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode će se upariti sa %1$s i prebaciti se na taj server.</string>
     <string name="app_pairing_confirm_try_two">OpenCode će pokušati %1$s i %2$s i prebaciti se na prvu adresu koja odgovori.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Povezano sa %1$s</string>
-    <string name="app_pairing_invalid_code">To nije OpenCode kod za uparivanje. Otvori Postavke › Uparivanje u aplikaciji OpenCode Desktop ili pokreni opencode pair --remote, zatim skeniraj QR kod ili zalijepi link.</string>
+    <string name="app_pairing_invalid_code">To nije OpenCode kod za uparivanje. Otvori Postavke › Link u OpenCode Desktopu ili pokreni opencode link, zatim skeniraj QR kod ili zalijepi kod.</string>
     <string name="app_pairing_unusable_address">Nije moguće koristiti „%1$s” iz ovog koda za uparivanje jer %2$s.</string>
-    <string name="app_pairing_loopback">Taj server sluša samo na adresi localhost, pa mu ovaj %1$s ne može pristupiti. Otvori Postavke › Uparivanje u aplikaciji OpenCode Desktop ili pokreni opencode pair --remote da se povežeš s bilo koje mreže.</string>
+    <string name="app_pairing_loopback">Taj server sluša samo na adresi localhost, pa mu ovaj %1$s ne može pristupiti. Otvori Postavke › Link u OpenCode Desktopu ili pokreni opencode link da se povežeš s bilo koje mreže.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Server na koji si podijelio sadržaj više nije sačuvan na ovom uređaju. Ponovo se poveži s njim pa ponovi dijeljenje.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">zadnje korišteno</string>
-    <string name="app_server_form_hint_new">Za uparivanje zalijepi link koji ispiše `opencode pair --remote` ili koristi adresu i lozinku svog OpenCode servera. Korisničko ime je obično opencode.</string>
+    <string name="app_server_form_hint_new">Poveži se direktno putem HTTP-a uz adresu servera i opcionalni kod iz komande `opencode link`, ili pređi na lozinku.</string>
     <string name="app_server_form_hint_edit_paired">Promjene se čuvaju kad se ovaj server poveže. Server je uparen, pa je njegova lozinka token sesije; umjesto izmjene lozinke skeniraj novi kod za uparivanje.</string>
+    <string name="app_server_form_hint_edit_p2p">Izmjene se čuvaju čim se ovaj server poveže. Da ponovo povežeš ovaj računar, skeniraj novi kod iz menija Postavke › Link ili pokreni `opencode link`.</string>
     <string name="app_server_form_hint_edit">Promjene se čuvaju kad se ovaj server poveže.</string>
 </resources>

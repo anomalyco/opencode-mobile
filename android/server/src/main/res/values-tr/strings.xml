@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Sunucu ayrıntıları yüklenemedi</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Bu eşleştirme kodunun süresi doldu veya kod zaten kullanıldı. Eşleştirme bağlantıları tek kullanımlıktır ve süresi çabuk dolar; Mesajlar veya Slack\'teki bağlantı önizlemeleri bunları tüketebilir. OpenCode Masaüstü\'nde Ayarlar › Eşleştirme bölümünden yeni bir kod alın veya `opencode pair --remote` komutunu çalıştırın.</string>
+    <string name="server_error_pairing_expired">Bu eşleştirme kodunun süresi doldu veya kod daha önce kullanıldı. Eşleştirme bağlantıları tek kullanımlıktır ve kısa sürede geçerliliğini yitirir; Mesajlar veya Slack\'teki bağlantı önizlemeleri bunları tüketebilir. OpenCode Masaüstü\'nde Ayarlar › Link bölümünden yeni bir kod alın veya `opencode link` komutunu çalıştırın.</string>
     <string name="server_error_pairing_unsupported">Bu sunucu eşleştirme bağlantılarını desteklemediği için eşleştirilemedi. Bilgisayarınızda OpenCode Masaüstü veya CLI sürümünü güncelleyin ya da sunucuyu elle girin.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link bu cihazda kullanılamıyor. Bunun yerine Sunucu URL\'si gir seçeneğinden bir sunucu adresiyle bağlanın.</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link aktarım sunucusuna ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="server_error_p2p_pair_failed">O bilgisayarla bağlantı kurulamadı. Ayarlar › Link bölümünden yeni bir kod alın veya `opencode link` komutunu çalıştırıp tekrar deneyin.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Geçerli bir HTTP veya HTTPS sunucu URL\'si girin.</string>

@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Ielīmēt</string>
     <string name="settings_pairing_no_camera_title">Kamera nav pieejama</string>
-    <string name="settings_pairing_no_camera_message">Nokopē saiti, ko datorā izvada `opencode pair`, un ielīmē to šeit.</string>
+    <string name="settings_pairing_no_camera_message">Nokopē kodu vai saiti, ko datorā izvada `opencode link`, un ielīmē to šeit.</string>
     <string name="settings_pairing_camera_off_title">Piekļuve kamerai ir izslēgta</string>
-    <string name="settings_pairing_camera_off_message">Iestatījumos atļauj piekļuvi kamerai, lai skenētu QR kodu, vai ielīmē saiti, ko izvada `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Atļauj piekļuvi kamerai Iestatījumos, lai noskenētu QR kodu, vai ielīmē kodu vai saiti, ko izvada `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nav ko ielīmēt</string>
-    <string name="settings_pairing_nothing_to_paste_message">Starpliktuvē nav saites savienošanai pārī. Nokopē saiti, ko izvada opencode pair, un mēģini vēlreiz.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Starpliktuvē nav savienošanas koda vai saites. Nokopē to, ko izvada opencode link, un mēģini vēlreiz.</string>
     <string name="settings_pairing_point_camera">Pavērs kameru pret QR kodu</string>
     <string name="settings_pairing_paste_link">Ielīmēt savienošanas saiti</string>
-    <string name="settings_pairing_computer_hint">Datorā atver OpenCode sadaļu Iestatījumi → Savienošana pārī vai terminālī palaid %1$s.</string>
+    <string name="settings_pairing_computer_hint">Otrā datorā atver Iestatījumi › Savienošana → Savienot ierīci, palaid %1$s vai TUI ieraksti /link.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Savienojuma diagnostika</string>
     <string name="settings_diagnosis_footer">Pārbauda tīklu, DNS un portu (%1$s), lai noskaidrotu, kas traucē savienojumam.</string>

@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Tampal</string>
     <string name="settings_pairing_no_camera_title">Tiada kamera tersedia</string>
-    <string name="settings_pairing_no_camera_message">Salin pautan yang dipaparkan oleh `opencode pair` pada komputer anda, kemudian tampal di sini.</string>
+    <string name="settings_pairing_no_camera_message">Salin kod atau pautan yang dipaparkan oleh `opencode link` pada komputer anda, kemudian tampal di sini.</string>
     <string name="settings_pairing_camera_off_title">Akses kamera dimatikan</string>
-    <string name="settings_pairing_camera_off_message">Benarkan akses kamera dalam Tetapan untuk mengimbas kod QR, atau tampal pautan yang dipaparkan oleh `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Benarkan akses kamera dalam Tetapan untuk mengimbas kod QR, atau tampal kod atau pautan yang dipaparkan oleh `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Tiada apa untuk ditampal</string>
-    <string name="settings_pairing_nothing_to_paste_message">Tiada pautan pemasangan dalam papan klip anda. Salin pautan yang dipaparkan oleh opencode pair, kemudian cuba lagi.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Papan klip anda tiada kod atau pautan pasangan. Salin yang dipaparkan oleh opencode link, kemudian cuba lagi.</string>
     <string name="settings_pairing_point_camera">Halakan kamera anda ke kod QR</string>
     <string name="settings_pairing_paste_link">Tampal pautan pemasangan</string>
-    <string name="settings_pairing_computer_hint">Pada komputer anda, buka Tetapan → Memasangkan dalam OpenCode, atau jalankan %1$s dalam terminal.</string>
+    <string name="settings_pairing_computer_hint">Pada komputer lain, buka Tetapan › Pautan → Pautkan peranti, jalankan %1$s, atau taip /link dalam TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostik sambungan</string>
     <string name="settings_diagnosis_footer">Menyemak rangkaian, DNS dan port %1$s ini untuk mencari apa yang menghalang sambungan.</string>

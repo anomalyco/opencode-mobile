@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Klistra in</string>
     <string name="settings_pairing_no_camera_title">Ingen kamera tillgänglig</string>
-    <string name="settings_pairing_no_camera_message">Kopiera länken som `opencode pair` skriver ut på datorn och klistra in den här.</string>
+    <string name="settings_pairing_no_camera_message">Kopiera koden eller länken som `opencode link` skriver ut på din dator och klistra in den här.</string>
     <string name="settings_pairing_camera_off_title">Kameraåtkomst är avstängd</string>
-    <string name="settings_pairing_camera_off_message">Tillåt kameraåtkomst i inställningarna för att skanna QR-koden, eller klistra in länken som `opencode pair` skriver ut.</string>
+    <string name="settings_pairing_camera_off_message">Tillåt kameraåtkomst i Inställningar för att skanna QR-koden, eller klistra in koden eller länken som `opencode link` skriver ut.</string>
     <string name="settings_pairing_nothing_to_paste_title">Inget att klistra in</string>
-    <string name="settings_pairing_nothing_to_paste_message">Urklipp innehåller ingen parkopplingslänk. Kopiera länken som opencode pair skriver ut och försök igen.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Det finns ingen parningskod eller länk i urklipp. Kopiera den som opencode link skriver ut och försök igen.</string>
     <string name="settings_pairing_point_camera">Rikta kameran mot QR-koden</string>
     <string name="settings_pairing_paste_link">Klistra in parkopplingslänk</string>
-    <string name="settings_pairing_computer_hint">Öppna Inställningar → Parkoppling i OpenCode på datorn, eller kör %1$s i en terminal.</string>
+    <string name="settings_pairing_computer_hint">På den andra datorn öppnar du Inställningar › Länk → Länka enhet, kör %1$s eller skriver /link i TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Anslutningsdiagnostik</string>
     <string name="settings_diagnosis_footer">Kontrollerar nätverk, DNS och port för denna %1$s för att se vad som stoppar anslutningen.</string>

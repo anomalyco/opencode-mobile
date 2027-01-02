@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">មិនអាចផ្ទុកព័ត៌មានលម្អិតម៉ាស៊ីនមេបាន</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">កូដផ្គូផ្គងនេះបានផុតកំណត់ ឬត្រូវបានប្រើរួចហើយ។ តំណផ្គូផ្គងប្រើបានតែម្តង ហើយឆាប់ផុតកំណត់—ការមើលតំណជាមុនក្នុង Messages ឬ Slack អាចប្រើវាអស់បាន។ យកកូដថ្មីពី ការកំណត់ › ការផ្គូផ្គង ក្នុង OpenCode Desktop ឬដំណើរការ `opencode pair --remote`។</string>
+    <string name="server_error_pairing_expired">កូដផ្គូផ្គងនេះបានផុតកំណត់ ឬត្រូវបានប្រើរួចហើយ។ តំណផ្គូផ្គងប្រើបានតែម្តង ហើយឆាប់ផុតកំណត់—ការមើលតំណជាមុនក្នុង Messages ឬ Slack ក៏អាចប្រើតំណនោះអស់ដែរ។ សូមយកកូដថ្មីពី ការកំណត់ › តំណ ក្នុង OpenCode Desktop ឬដំណើរការ `opencode link`។</string>
     <string name="server_error_pairing_unsupported">មិនអាចផ្គូផ្គងបានទេ ព្រោះម៉ាស៊ីនមេនេះមិនគាំទ្រតំណផ្គូផ្គងទេ។ ធ្វើបច្ចុប្បន្នភាព OpenCode ដេស្កតុប ឬ CLI លើកុំព្យូទ័ររបស់អ្នក ឬបញ្ចូលម៉ាស៊ីនមេដោយដៃ។</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link មិនអាចប្រើបានលើឧបករណ៍នេះទេ។ សូមភ្ជាប់តាមរយៈ «បញ្ចូលអាសយដ្ឋានម៉ាស៊ីនមេ» ជំនួសវិញ។</string>
+    <string name="server_error_p2p_relay_unavailable">មិនអាចភ្ជាប់ទៅម៉ាស៊ីនបញ្ជូនបន្ត OpenCode Link បានទេ។ សូមពិនិត្យការតភ្ជាប់របស់អ្នក ហើយព្យាយាមម្តងទៀត។</string>
+    <string name="server_error_p2p_pair_failed">មិនអាចភ្ជាប់ជាមួយកុំព្យូទ័រនោះបានទេ។ សូមយកកូដថ្មីពី ការកំណត់ › តំណ ឬដំណើរការ `opencode link` រួចព្យាយាមម្តងទៀត។</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">បញ្ចូល URL ម៉ាស៊ីនមេ HTTP ឬ HTTPS ដែលត្រឹមត្រូវ។</string>

@@ -34,6 +34,7 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaType
+import ai.opencode.server.p2p.withLiveP2pTransport
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -382,6 +383,7 @@ class ShareSender(
 
         private val client: OkHttpClient by lazy {
             OkHttpClient.Builder()
+                .withLiveP2pTransport()
                 .connectTimeout(0, TimeUnit.MILLISECONDS)
                 .readTimeout(0, TimeUnit.MILLISECONDS)
                 .writeTimeout(0, TimeUnit.MILLISECONDS)

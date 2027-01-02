@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Serveradress</string>
     <string name="app_server_form_username">Användarnamn</string>
     <string name="app_server_form_password">Lösenord (valfritt)</string>
+    <string name="app_server_form_code_optional">Kod (valfritt)</string>
+    <string name="app_server_form_use_password">Använd lösenord</string>
+    <string name="app_server_form_use_code">Använd kod</string>
+    <string name="app_server_form_p2p_info">Ansluten via OpenCode Link med en krypterad enhetsnyckel.</string>
     <string name="app_server_form_hide_password_description">Göm lösenord</string>
     <string name="app_server_form_show_password_description">Visa lösenord</string>
     <string name="app_server_form_connect">Anslut</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Para ihop med %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Länka med den här datorn?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode ansluter via OpenCode Link och byter till den här datorn.</string>
     <string name="app_pairing_confirm_try_one">OpenCode provar %1$s och växlar till den första adressen som svarar.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode parar ihop med %1$s och växlar dit.</string>
     <string name="app_pairing_confirm_try_two">OpenCode provar %1$s och %2$s och växlar till den första som svarar.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Ansluten till %1$s</string>
-    <string name="app_pairing_invalid_code">Det är ingen parkopplingskod för OpenCode. Öppna Inställningar › Parkoppling i OpenCode Desktop eller kör opencode pair --remote och skanna sedan QR-koden eller klistra in länken.</string>
+    <string name="app_pairing_invalid_code">Det där är ingen parningskod för OpenCode. Öppna Inställningar › Link i OpenCode Desktop eller kör opencode link och skanna sedan QR-koden eller klistra in koden.</string>
     <string name="app_pairing_unusable_address">Kunde inte använda ”%1$s” från parkopplingskoden eftersom den %2$s.</string>
-    <string name="app_pairing_loopback">Den servern lyssnar bara på localhost, så denna %1$s kan inte nå den. Öppna Inställningar › Parkoppling i OpenCode Desktop eller kör opencode pair --remote för att ansluta från vilket nätverk som helst.</string>
+    <string name="app_pairing_loopback">Den servern lyssnar bara på localhost, så denna %1$s kan inte nå den. Öppna Inställningar › Link i OpenCode Desktop eller kör opencode link för att ansluta från vilket nätverk som helst.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Servern du delade till är inte längre sparad på den här enheten. Anslut till den igen och dela sedan på nytt.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">senast använd</string>
-    <string name="app_server_form_hint_new">Klistra in länken som `opencode pair --remote` visar för att para ihop, eller använd adressen och lösenordet för din OpenCode-server. Användarnamnet är oftast opencode.</string>
+    <string name="app_server_form_hint_new">Anslut direkt över HTTP med en serveradress och valfri kod från `opencode link`, eller byt till lösenord.</string>
     <string name="app_server_form_hint_edit_paired">Ändringarna sparas när servern ansluter. Servern har parkopplats, så lösenordet är en sessionstoken. Skanna en ny parkopplingskod i stället för att ändra det.</string>
+    <string name="app_server_form_hint_edit_p2p">Ändringar sparas när den här servern ansluter. För att länka om den här datorn skannar du en ny kod från Inställningar › Link eller kör `opencode link`.</string>
     <string name="app_server_form_hint_edit">Ändringarna sparas när servern ansluter.</string>
 </resources>

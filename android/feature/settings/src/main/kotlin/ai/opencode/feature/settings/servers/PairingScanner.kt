@@ -235,7 +235,7 @@ private fun PairingViewfinder(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(stringResource(R.string.settings_pairing_point_camera), style = OpenCodeTextStyles.headline, color = OpenCodeTheme.colors.text, textAlign = TextAlign.Center)
-            val command = "opencode pair"
+            val command = "opencode link"
             val hint = stringResource(R.string.settings_pairing_computer_hint, command)
             val commandStart = hint.indexOf(command)
             Text(

@@ -15,6 +15,7 @@ import ai.opencode.server.ServerLinkEpoch
 import ai.opencode.server.UrlErrorCode
 import ai.opencode.server.internal.WireJson
 import ai.opencode.server.model.OpenCodeMediaReference
+import ai.opencode.server.p2p.P2pClient
 import ai.opencode.server.retry.NetworkRetry
 import ai.opencode.server.retry.RequestIdempotency
 import ai.opencode.server.retry.RetryPolicy
@@ -314,6 +315,7 @@ internal suspend fun perform(
 ): MeasuredResponse {
     require(deadline == null || deadline > Duration.ZERO) { "A deadline must be positive" }
     val expiresAt = deadline?.let { TimeSource.Monotonic.markNow() + it }
+    if (server.hasP2P) dependency(P2pClient).register(server)
     val url = server.endpoint(path, query) ?: throw OpenCodeClientError(localized(R.string.server_error_invalid_url))
     val contact = server.persistenceID
     val idempotency = idempotency ?: RequestIdempotency.forMethod(method)

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">ސަރވަރ އެޑްރެސް</string>
     <string name="app_server_form_username">ޔޫޒަރނޭމް</string>
     <string name="app_server_form_password">ޕާސްވޯޑް</string>
+    <string name="app_server_form_code_optional">ކޯޑް (އިޚްތިޔާރީ)</string>
+    <string name="app_server_form_use_password">ޕާސްވޯޑް ބޭނުންކުރާ</string>
+    <string name="app_server_form_use_code">ކޯޑް ބޭނުންކުރާ</string>
+    <string name="app_server_form_p2p_info">އެންކްރިޕްޓްކޮށްފައިވާ ޑިވައިސް ކީއެއް ބޭނުންކޮށްގެން OpenCode ލިންކް މެދުވެރިކޮށް ގުޅިފައި.</string>
     <string name="app_server_form_hide_password_description">ޕާސްވޯޑް ފޮރުވާ</string>
     <string name="app_server_form_show_password_description">ޕާސްވޯޑް ދައްކާ</string>
     <string name="app_server_form_connect">ގުޅުވާ</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s އާ ޕެއަރ ކުރަންވީތަ؟</string>
+    <string name="app_pairing_confirm_link_title">މި ކޮމްޕިއުޓަރާ ލިންކް ކުރަންވީތަ؟</string>
+    <string name="app_pairing_confirm_link_message">OpenCode ލިންކް މެދުވެރިކޮށް OpenCode ގުޅި، މި ކޮމްޕިއުޓަރަށް ބަދަލުވާނެ.</string>
     <string name="app_pairing_confirm_try_one">OpenCode އިން %1$s އަށް ގުޅުވަން މަސައްކަތްކޮށް، ފުރަތަމަ ޖަވާބުދޭ އެޑްރެހަށް ބަދަލުވާނެ.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode އިން %1$s އާ ޕެއަރކޮށް، އެއަށް ބަދަލުވާނެ.</string>
     <string name="app_pairing_confirm_try_two">OpenCode އިން %1$s އަދި %2$s އަށް ގުޅުވަން މަސައްކަތްކޮށް، ފުރަތަމަ ޖަވާބުދޭ އެޑްރެހަށް ބަދަލުވާނެ.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s އާ ގުޅިއްޖެ</string>
-    <string name="app_pairing_invalid_code">އެއީ OpenCode ޕެއަރިންގ ކޯޑެއް ނޫން. OpenCode Desktop ގައި ސެޓިންގްސް › ޕެއަރިންގ ހުޅުވާ، ނުވަތަ opencode pair --remote ހިންގާ، ދެން QR ކޯޑް ސްކޭން ކުރާ ނުވަތަ ލިންކް ޕޭސްޓް ކުރާ.</string>
+    <string name="app_pairing_invalid_code">ތިއީ OpenCode ޕެއަރިންގ ކޯޑެއް ނޫން. OpenCode ޑެސްކްޓޮޕްގައި ސެޓިންގްސް › ލިންކް ހުޅުވާ ނުވަތަ opencode link ހިންގާ، ދެން QR ކޯޑް ސްކޭން ކުރޭ ނުވަތަ ކޯޑް ޕޭސްޓް ކުރޭ.</string>
     <string name="app_pairing_unusable_address">މި ޕެއަރިންގ ކޯޑުގައިވާ “%1$s” ބޭނުމެއް ނުކުރެވުނު: %2$s.</string>
-    <string name="app_pairing_loopback">އެ ސަރވަރ ލިބޭނީ localhost ގައި އެކަނި، އެހެންވެ މި %1$s އަކުން އެއާ ނުގުޅެވޭނެ. ކޮންމެ ނެޓްވޯކަކުންވެސް ގުޅުވުމަށް OpenCode Desktop ގައި ސެޓިންގްސް › ޕެއަރިންގ ހުޅުވާ ނުވަތަ opencode pair --remote ހިންގާ.</string>
+    <string name="app_pairing_loopback">އެ ސަރވަރ ހުޅުވިފައިވަނީ ހަމައެކަނި localhost އަށް، އެހެންވެ މި %1$s އިން އެއާ ނުގުޅޭނެ. ކޮންމެ ނެޓްވޯކަކުންވެސް ގުޅުމަށް، OpenCode ޑެސްކްޓޮޕްގައި ސެޓިންގްސް › ލިންކް ހުޅުވާ ނުވަތަ opencode link ހިންގާ.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">ތިބާ ހިއްސާކުރި ސަރވަރ މި ޑިވައިސްގައި މިހާރު ރައްކާކޮށްފައެއް ނެތް. އަލުން ގުޅުވާ، ދެން އަލުން ހިއްސާކުރާ.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">އެންމެ ފަހުން ބޭނުންކުރި</string>
-    <string name="app_server_form_hint_new">ޕެއަރ ކުރުމަށް `opencode pair --remote` އިން ދައްކާ ލިންކް ޕޭސްޓް ކުރާ، ނުވަތަ ތިބާގެ OpenCode ސަރވަރ ހިންގާ އެޑްރެހާއި ޕާސްވޯޑް ބޭނުންކުރާ. ޔޫޒަރނޭމަކީ އާންމުކޮށް opencode.</string>
+    <string name="app_server_form_hint_new">ސަރވަރ އެޑްރެހަކާއި `opencode link` އިން ލިބޭ އިޚްތިޔާރީ ކޯޑަކާއެކު ސީދާ HTTP މެދުވެރިކޮށް ގުޅުވާ، ނުވަތަ ޕާސްވޯޑަށް ބަދަލުކުރޭ.</string>
     <string name="app_server_form_hint_edit_paired">މި ސަރވަރ ގުޅުމުން ބަދަލުތައް ރައްކާކުރެވޭނެ. މި ސަރވަރ ހުރީ ޕެއަރ ކޮށްފައި، އެހެންވެ މީގެ ޕާސްވޯޑަކީ ސެޝަން ޓޯކަނެއް؛ އެ ބަދަލުކުރުމުގެ ބަދަލުގައި އައު ޕެއަރިންގ ކޯޑެއް ސްކޭން ކުރާ.</string>
+    <string name="app_server_form_hint_edit_p2p">މި ސަރވަރ ގުޅުމުން ބަދަލުތައް ރައްކާކުރެވޭނެ. މި ކޮމްޕިއުޓަރު އަލުން ލިންކް ކުރުމަށް، ސެޓިންގްސް › ލިންކް އިން އައު ކޯޑެއް ސްކޭން ކުރޭ ނުވަތަ `opencode link` ހިންގާ.</string>
     <string name="app_server_form_hint_edit">މި ސަރވަރ ގުޅުމުން ބަދަލުތައް ރައްކާކުރެވޭނެ.</string>
 </resources>

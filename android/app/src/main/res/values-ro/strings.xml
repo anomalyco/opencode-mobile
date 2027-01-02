@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Adresă server</string>
     <string name="app_server_form_username">Nume de utilizator</string>
     <string name="app_server_form_password">Parolă (opțional)</string>
+    <string name="app_server_form_code_optional">Cod (opțional)</string>
+    <string name="app_server_form_use_password">Folosește parola</string>
+    <string name="app_server_form_use_code">Folosește codul</string>
+    <string name="app_server_form_p2p_info">Conectat prin OpenCode Link folosind o cheie de dispozitiv criptată.</string>
     <string name="app_server_form_hide_password_description">Ascunde parola</string>
     <string name="app_server_form_show_password_description">Arată parola</string>
     <string name="app_server_form_connect">Conectează</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Asociezi cu %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Asociezi cu acest computer?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode se va conecta prin OpenCode Link și va trece la acest computer.</string>
     <string name="app_pairing_confirm_try_one">OpenCode va încerca %1$s și va trece la prima adresă care răspunde.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode se va asocia cu %1$s și va trece la acesta.</string>
     <string name="app_pairing_confirm_try_two">OpenCode va încerca %1$s și %2$s și va trece la prima adresă care răspunde.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Conectat la %1$s</string>
-    <string name="app_pairing_invalid_code">Acesta nu este un cod de asociere OpenCode. Deschide Setări › Asociere în OpenCode Desktop sau rulează opencode pair --remote, apoi scanează codul QR sau lipește linkul.</string>
+    <string name="app_pairing_invalid_code">Acesta nu este un cod de asociere OpenCode. Deschide Setări › Link în OpenCode Desktop sau rulează opencode link, apoi scanează codul QR sau lipește codul.</string>
     <string name="app_pairing_unusable_address">Nu s-a putut folosi adresa „%1$s” din acest cod de asociere: %2$s.</string>
-    <string name="app_pairing_loopback">Acel server ascultă doar pe localhost, așa că nu îl poți accesa de pe %1$s. Deschide Setări › Asociere în OpenCode Desktop sau rulează opencode pair --remote pentru a te conecta din orice rețea.</string>
+    <string name="app_pairing_loopback">Acel server ascultă doar pe localhost, așa că nu îl poți accesa de pe %1$s. Deschide Setări › Link în OpenCode Desktop sau rulează opencode link pentru a te conecta din orice rețea.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Serverul către care ai distribuit nu mai este salvat pe acest dispozitiv. Conectează-te din nou la el, apoi distribuie din nou.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">folosit ultima dată</string>
-    <string name="app_server_form_hint_new">Pentru asociere, lipește linkul afișat de `opencode pair --remote` sau folosește adresa și parola serverului OpenCode. Numele de utilizator este de obicei opencode.</string>
+    <string name="app_server_form_hint_new">Conectează-te direct prin HTTP cu o adresă de server și un cod opțional din `opencode link`, sau treci la o parolă.</string>
     <string name="app_server_form_hint_edit_paired">Modificările se salvează când serverul se conectează. Acest server a fost asociat, deci parola sa este un token de sesiune; scanează un cod de asociere nou în loc să o schimbi.</string>
+    <string name="app_server_form_hint_edit_p2p">Modificările sunt salvate odată ce acest server se conectează. Pentru a reasocia acest computer, scanează un cod nou din Setări › Link sau rulează `opencode link`.</string>
     <string name="app_server_form_hint_edit">Modificările se salvează când serverul se conectează.</string>
 </resources>

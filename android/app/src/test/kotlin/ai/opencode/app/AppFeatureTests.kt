@@ -841,7 +841,7 @@ class AppFeatureTests {
 
         // Transcript and in-app browser taps on malformed pairing links also preserve Home and active call/dictation.
         val brokenTap = "https://opencode.abc123.opentunnel.xyz/auth/connect/bad!code"
-        val expectedInvalidMessage = "That isn’t an OpenCode pairing code. Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote, then scan the QR code or paste the link."
+        val expectedInvalidMessage = "That isn’t an OpenCode pairing code. Open Settings › Link in OpenCode Desktop or run opencode link, then scan the QR code or paste the code."
         store.send(AppFeature.Action.Home(HomeFeature.Action.detail(SessionFeature.Action.LinkTapped(brokenTap)))) {
             it.copy(pairingError = expectedInvalidMessage)
         }
@@ -927,7 +927,7 @@ class AppFeatureTests {
                 connectionGeneration = 2,
                 connectionAttempt = AppFeature.ConnectionAttempt(
                     id = 2,
-                    server = OpenCodeServer(url = "http://10.0.10.26:4196", username = "opencode", password = ""),
+                    server = OpenCodeServer(url = "http://10.0.10.26:4196", username = "opencode", password = "", directHTTP = true),
                 ),
             )
         }

@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Адреса сервера</string>
     <string name="app_server_form_username">Ім’я користувача</string>
     <string name="app_server_form_password">Пароль (необов\'язково)</string>
+    <string name="app_server_form_code_optional">Код (необов’язково)</string>
+    <string name="app_server_form_use_password">Використати пароль</string>
+    <string name="app_server_form_use_code">Використати код</string>
+    <string name="app_server_form_p2p_info">Підключено через OpenCode Link за допомогою зашифрованого ключа пристрою.</string>
     <string name="app_server_form_hide_password_description">Приховати пароль</string>
     <string name="app_server_form_show_password_description">Показати пароль</string>
     <string name="app_server_form_connect">Підключитися</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Сполучити з %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Зв’язати з цим комп’ютером?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode підключиться через OpenCode Link і перемкнеться на цей комп’ютер.</string>
     <string name="app_pairing_confirm_try_one">OpenCode перевірить %1$s і перейде на першу адресу, що відповість.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode сполучиться з %1$s і перейде до нього.</string>
     <string name="app_pairing_confirm_try_two">OpenCode перевірить %1$s і %2$s та перейде на першу адресу, що відповість.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Підключено до %1$s</string>
-    <string name="app_pairing_invalid_code">Це не код сполучення OpenCode. Відкрийте Налаштування › Сполучення в OpenCode Desktop або запустіть opencode pair --remote, а потім відскануйте QR-код чи вставте посилання.</string>
+    <string name="app_pairing_invalid_code">Це не код сполучення OpenCode. Відкрийте Налаштування › Link в OpenCode Desktop або запустіть opencode link, а потім відскануйте QR-код чи вставте код.</string>
     <string name="app_pairing_unusable_address">Не вдалося використати адресу «%1$s» із цього коду сполучення: вона %2$s.</string>
-    <string name="app_pairing_loopback">Сервер приймає підключення лише на localhost, тому цей %1$s не може з ним з’єднатися. Відкрийте Налаштування › Сполучення в OpenCode Desktop або запустіть opencode pair --remote, щоб підключатися з будь-якої мережі.</string>
+    <string name="app_pairing_loopback">Сервер слухає лише localhost, тому цей %1$s не може до нього підключитися. Відкрийте Налаштування › Link в OpenCode Desktop або запустіть opencode link, щоб підключатися з будь-якої мережі.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Сервер, на який ви надсилали дані, більше не збережено на цьому пристрої. Підключіться до нього знову й повторіть надсилання.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">востаннє використано</string>
-    <string name="app_server_form_hint_new">Для сполучення вставте посилання, яке виведе `opencode pair --remote`, або вкажіть адресу й пароль вашого сервера OpenCode. Ім’я користувача зазвичай opencode.</string>
+    <string name="app_server_form_hint_new">Підключіться напряму через HTTP за адресою сервера та необов’язковим кодом із `opencode link` або перемкніться на пароль.</string>
     <string name="app_server_form_hint_edit_paired">Зміни збережуться після підключення до цього сервера. Його додано через сполучення, тому пароль — це токен сесії. Замість зміни пароля відскануйте новий код сполучення.</string>
+    <string name="app_server_form_hint_edit_p2p">Зміни збережуться, щойно цей сервер підключиться. Щоб знову зв’язати цей комп’ютер, відскануйте новий код у Налаштування › Link або запустіть `opencode link`.</string>
     <string name="app_server_form_hint_edit">Зміни збережуться після підключення до цього сервера.</string>
 </resources>

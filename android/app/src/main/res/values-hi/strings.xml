@@ -36,6 +36,10 @@
     <string name="app_server_form_address">सर्वर पता</string>
     <string name="app_server_form_username">उपयोगकर्ता नाम</string>
     <string name="app_server_form_password">पासवर्ड (वैकल्पिक)</string>
+    <string name="app_server_form_code_optional">कोड (वैकल्पिक)</string>
+    <string name="app_server_form_use_password">पासवर्ड का उपयोग करें</string>
+    <string name="app_server_form_use_code">कोड का उपयोग करें</string>
+    <string name="app_server_form_p2p_info">एन्क्रिप्टेड डिवाइस कुंजी का उपयोग करके OpenCode Link से कनेक्टेड।</string>
     <string name="app_server_form_hide_password_description">पासवर्ड छिपाएँ</string>
     <string name="app_server_form_show_password_description">पासवर्ड दिखाएँ</string>
     <string name="app_server_form_connect">कनेक्ट करें</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s से पेयर करें?</string>
+    <string name="app_pairing_confirm_link_title">इस कंप्यूटर से लिंक करें?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode, OpenCode Link के ज़रिए कनेक्ट होगा और इस कंप्यूटर पर स्विच करेगा।</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$s से कनेक्ट करने की कोशिश करेगा और सबसे पहले जवाब देने वाले पते पर स्विच करेगा।</string>
     <string name="app_pairing_confirm_pair_one">OpenCode %1$s से पेयर होकर उस पर स्विच करेगा।</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s और %2$s से कनेक्ट करने की कोशिश करेगा और सबसे पहले जवाब देने वाले पते पर स्विच करेगा।</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s से कनेक्ट हो गया</string>
-    <string name="app_pairing_invalid_code">यह OpenCode पेयरिंग कोड नहीं है। OpenCode डेस्कटॉप में सेटिंग्स › पेयरिंग खोलें या opencode pair --remote चलाएँ, फिर QR कोड स्कैन करें या लिंक पेस्ट करें।</string>
+    <string name="app_pairing_invalid_code">यह OpenCode पेयरिंग कोड नहीं है। OpenCode डेस्कटॉप में सेटिंग्स › लिंक खोलें या opencode link चलाएँ, फिर QR कोड स्कैन करें या कोड पेस्ट करें।</string>
     <string name="app_pairing_unusable_address">इस पेयरिंग कोड का “%1$s” इस्तेमाल नहीं हो सका: %2$s।</string>
-    <string name="app_pairing_loopback">वह सर्वर केवल localhost पर उपलब्ध है, इसलिए यह %1$s उस तक नहीं पहुँच सकता। किसी भी नेटवर्क से कनेक्ट करने के लिए OpenCode डेस्कटॉप में सेटिंग्स › पेयरिंग खोलें या opencode pair --remote चलाएँ।</string>
+    <string name="app_pairing_loopback">वह सर्वर केवल localhost पर उपलब्ध है, इसलिए यह %1$s उस तक नहीं पहुँच सकता। किसी भी नेटवर्क से कनेक्ट करने के लिए OpenCode डेस्कटॉप में सेटिंग्स › लिंक खोलें या opencode link चलाएँ।</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">जिस सर्वर पर आपने शेयर किया था, वह अब इस डिवाइस पर सहेजा हुआ नहीं है। उससे फिर कनेक्ट करें, फिर दोबारा शेयर करें।</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">पिछली बार इस्तेमाल</string>
-    <string name="app_server_form_hint_new">पेयर करने के लिए `opencode pair --remote` से मिला लिंक पेस्ट करें या अपने OpenCode सर्वर का पता और पासवर्ड इस्तेमाल करें। उपयोगकर्ता नाम आम तौर पर opencode होता है।</string>
+    <string name="app_server_form_hint_new">सर्वर पते और `opencode link` से मिले वैकल्पिक कोड के साथ सीधे HTTP के ज़रिए कनेक्ट करें, या पासवर्ड पर स्विच करें।</string>
     <string name="app_server_form_hint_edit_paired">इस सर्वर से कनेक्ट होते ही बदलाव सहेजे जाएँगे। यह सर्वर पेयर किया गया था, इसलिए इसका पासवर्ड एक सेशन टोकन है; इसे बदलने के बजाय नया पेयरिंग कोड स्कैन करें।</string>
+    <string name="app_server_form_hint_edit_p2p">यह सर्वर कनेक्ट होने पर परिवर्तन सहेजे जाते हैं। इस कंप्यूटर को फिर से लिंक करने के लिए सेटिंग्स › लिंक से नया कोड स्कैन करें या `opencode link` चलाएँ।</string>
     <string name="app_server_form_hint_edit">इस सर्वर से कनेक्ट होते ही बदलाव सहेजे जाएँगे।</string>
 </resources>

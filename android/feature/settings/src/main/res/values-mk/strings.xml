@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Залепи</string>
     <string name="settings_pairing_no_camera_title">Нема достапна камера</string>
-    <string name="settings_pairing_no_camera_message">Копирај ја врската што `opencode pair` ја прикажува на компјутерот, па залепи ја тука.</string>
+    <string name="settings_pairing_no_camera_message">Копирај го кодот или врската што ги испишува `opencode link` на твојот компјутер, па залепи ги овде.</string>
     <string name="settings_pairing_camera_off_title">Пристапот до камерата е исклучен</string>
-    <string name="settings_pairing_camera_off_message">Дозволи пристап до камерата во Поставки за да го скенираш QR кодот или залепи ја врската што ја прикажува `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Дозволи пристап до камерата во Поставки за да го скенираш QR кодот, или залепи го кодот или врската што ги испишува `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Нема што да се залепи</string>
-    <string name="settings_pairing_nothing_to_paste_message">Во таблата со исечоци нема врска за спарување. Копирај ја врската што ја прикажува opencode pair, па обиди се повторно.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Во таблата со исечоци нема код или врска за спарување. Копирај го она што го испишува opencode link, па обиди се повторно.</string>
     <string name="settings_pairing_point_camera">Насочи ја камерата кон QR кодот</string>
     <string name="settings_pairing_paste_link">Залепи врска за спарување</string>
-    <string name="settings_pairing_computer_hint">На компјутерот, отвори Поставки → Спарување во OpenCode или изврши %1$s во терминал.</string>
+    <string name="settings_pairing_computer_hint">На другиот компјутер, отвори Поставки › Поврзување → Поврзи уред, изврши %1$s или напиши /link во TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Дијагностика на врската</string>
     <string name="settings_diagnosis_footer">Ги проверува мрежата, DNS и портот на овој %1$s за да открие што го спречува поврзувањето.</string>

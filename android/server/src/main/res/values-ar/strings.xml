@@ -141,8 +141,11 @@
     <string name="server_error_load_server_details">تعذّر تحميل تفاصيل الخادم</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">انتهت صلاحية رمز الإقران هذا أو تم استخدامه بالفعل. تعمل روابط الإقران مرة واحدة وتنتهي صلاحيتها سريعًا، وقد تستهلكها معاينات الروابط في الرسائل أو Slack. احصل على رمز جديد من الإعدادات › الإقران في OpenCode Desktop أو شغّل `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">انتهت صلاحية رمز الإقران هذا أو سبق استخدامه. تعمل روابط الإقران لمرة واحدة وتنتهي صلاحيتها سريعًا، وقد تستهلكها معاينات الروابط في الرسائل أو Slack. احصل على رمز جديد من الإعدادات › الربط في OpenCode لسطح المكتب أو شغّل `opencode link`.</string>
     <string name="server_error_pairing_unsupported">تعذّر الإقران لأن هذا الخادم لا يدعم روابط الإقران. حدّث OpenCode Desktop أو CLI على جهاز الكمبيوتر، أو أدخل الخادم يدويًا.</string>
+    <string name="server_error_p2p_unavailable">لا يتوفر OpenCode Link على هذا الجهاز. اتصل باستخدام عنوان خادم من «إدخال عنوان خادم» بدلًا من ذلك.</string>
+    <string name="server_error_p2p_relay_unavailable">تعذّر الوصول إلى خادم ترحيل OpenCode Link. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="server_error_p2p_pair_failed">تعذّر الربط بذلك الكمبيوتر. احصل على رمز جديد من الإعدادات › الربط أو شغّل `opencode link`، ثم حاول مرة أخرى.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">أدخل عنوان URL صالحًا لخادم HTTP أو HTTPS.</string>

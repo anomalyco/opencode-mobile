@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Couldn’t load server details</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">This pairing code expired or was already used. Pairing links work once and expire quickly—link previews in Messages or Slack can use them up. Get a new code from Settings › Pairing in OpenCode Desktop or run `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">This pairing code expired or was already used. Pairing links work once and expire quickly—link previews in Messages or Slack can use them up. Get a new code from Settings › Link in OpenCode Desktop or run `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Couldn’t pair because this server doesn’t support pairing links. Update OpenCode Desktop or CLI on your computer, or enter the server manually.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link isn’t available on this device. Connect using a server address in Advanced instead.</string>
+    <string name="server_error_p2p_relay_unavailable">Couldn’t reach the OpenCode Link relay. Check your connection and try again.</string>
+    <string name="server_error_p2p_pair_failed">Couldn’t link with that computer. Get a new code from Settings › Link or run `opencode link`, then try again.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Enter a valid HTTP or HTTPS server URL.</string>

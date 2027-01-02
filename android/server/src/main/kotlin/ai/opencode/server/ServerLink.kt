@@ -6,6 +6,7 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.diagnostics.DiagnosticsRecorder
 import ai.opencode.core.log.AppLog
 import ai.opencode.server.live.requestHealth
+import ai.opencode.server.p2p.P2pClient
 import ai.opencode.server.retry.AppPhase
 import ai.opencode.server.retry.AppPhases
 import ai.opencode.server.retry.NetworkRetry
@@ -296,6 +297,7 @@ class ServerLinkStore(
     }
 
     suspend fun route(server: OpenCodeServer): OpenCodeServer {
+        if (server.hasP2P) dependency(P2pClient).register(server)
         if (server.candidateURLs.size <= 1) return server
         val key = server.persistenceID
         val known: Boolean
@@ -313,6 +315,7 @@ class ServerLinkStore(
     }
 
     suspend fun probe(server: OpenCodeServer): OpenCodeServer {
+        if (server.hasP2P) dependency(P2pClient).register(server)
         val key = server.persistenceID
         val credentials = Credentials(server.password, server.headers)
         // The race outlives the caller that started it, as other callers share it; it keeps the
@@ -339,6 +342,7 @@ class ServerLinkStore(
     }
 
     fun adopt(server: OpenCodeServer) {
+        if (server.hasP2P) dependency(P2pClient).register(server)
         synchronized(lock) {
             val previous = active[server.persistenceID]
             active[server.persistenceID] = server.url
@@ -429,6 +433,8 @@ class ServerLinkStore(
          * under a second, even through a relay; a blackholed address shouldn't hold the others up.
          */
         val probeTimeout: Duration = 3.5.seconds
+        val p2pProbeTimeout: Duration = 12.seconds
+        val p2pOnlyProbeTimeout: Duration = 15.seconds
 
         /** A return from the background this long resets the pools: the system may have torn the sockets down. */
         val longBackground: Duration = 20.seconds
@@ -453,41 +459,62 @@ class ServerLinkStore(
          */
         suspend fun race(server: OpenCodeServer, health: suspend (OpenCodeServer) -> Unit): RaceOutcome {
             val candidates = server.candidateURLs
-            val first = server.firstAttemptURLs
+            val p2pCandidates = candidates.filter(OpenCodeServer::isP2PURL)
+            val httpCandidates = candidates.filterNot(OpenCodeServer::isP2PURL)
             val started = Clock.liveValue.now()
-            val result: Result<OpenCodeServer> = coroutineScope {
-                val outcomes = Channel<Result<OpenCodeServer>>(Channel.UNLIMITED)
-                val firstAllFailed = CompletableDeferred<Unit>()
-                for (url in candidates) {
+            val priorFailures = mutableListOf<OpenCodeClientError>()
+            var p2pWinner: OpenCodeServer? = null
+            if (p2pCandidates.isNotEmpty() && httpCandidates.isNotEmpty()) {
+                for (url in p2pCandidates) {
                     val candidate = server.at(url)
-                    launch {
-                        if (url !in first) withTimeoutOrNull(preferredHeadStart) { firstAllFailed.await() }
-                        val outcome = try {
-                            NetworkRetry.policy.withValue(RetryPolicy.once) { health(candidate) }
-                            Result.success(candidate)
-                        } catch (error: OpenCodeClientError) {
-                            Result.failure(error)
+                    try {
+                        NetworkRetry.policy.withValue(RetryPolicy.once) { health(candidate) }
+                        p2pWinner = candidate
+                        break
+                    } catch (error: OpenCodeClientError) {
+                        priorFailures += error
+                    }
+                }
+            }
+            val result: Result<OpenCodeServer> = if (p2pWinner != null) {
+                Result.success(p2pWinner)
+            } else {
+                val pool = if (p2pCandidates.isNotEmpty() && httpCandidates.isNotEmpty()) httpCandidates else candidates
+                val first = server.firstAttemptURLs.filter { it in pool }.ifEmpty { pool }
+                coroutineScope {
+                    val outcomes = Channel<Result<OpenCodeServer>>(Channel.UNLIMITED)
+                    val firstAllFailed = CompletableDeferred<Unit>()
+                    for (url in pool) {
+                        val candidate = server.at(url)
+                        launch {
+                            if (url !in first) withTimeoutOrNull(preferredHeadStart) { firstAllFailed.await() }
+                            val outcome = try {
+                                NetworkRetry.policy.withValue(RetryPolicy.once) { health(candidate) }
+                                Result.success(candidate)
+                            } catch (error: OpenCodeClientError) {
+                                Result.failure(error)
+                            }
+                            outcomes.send(outcome)
                         }
-                        outcomes.send(outcome)
                     }
-                }
-                val failures = mutableListOf<OpenCodeClientError>()
-                repeat(candidates.size) {
-                    val outcome = outcomes.receive()
-                    if (outcome.isSuccess) {
-                        coroutineContext.cancelChildren()
-                        return@coroutineScope outcome
+                    val failures = mutableListOf<OpenCodeClientError>()
+                    repeat(pool.size) {
+                        val outcome = outcomes.receive()
+                        if (outcome.isSuccess) {
+                            coroutineContext.cancelChildren()
+                            return@coroutineScope outcome
+                        }
+                        failures += outcome.exceptionOrNull() as OpenCodeClientError
+                        if (failures.size == first.size) firstAllFailed.complete(Unit)
                     }
-                    failures += outcome.exceptionOrNull() as OpenCodeClientError
-                    // The other addresses wait, so the first failures are all the first addresses'.
-                    if (failures.size == first.size) firstAllFailed.complete(Unit)
+                    val allFailures = priorFailures + failures
+                    val details = mutableListOf<ConnectionFailureDetail>()
+                    for (failure in allFailures) details += failure.connectionFailures
+                    val failure = allFailures.firstOrNull { it.statusCode == 401 }
+                        ?: allFailures.lastOrNull()
+                        ?: OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE)
+                    Result.failure(failure.copy(connectionFailures = details))
                 }
-                val details = mutableListOf<ConnectionFailureDetail>()
-                for (failure in failures) details += failure.connectionFailures
-                val failure = failures.firstOrNull { it.statusCode == 401 }
-                    ?: failures.lastOrNull()
-                    ?: OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE)
-                Result.failure(failure.copy(connectionFailures = details))
             }
             val milliseconds = (Clock.liveValue.now() - started).inWholeMicroseconds.toDouble() / 1000.0
             val winner = result.getOrNull()

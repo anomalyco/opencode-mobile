@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Indsæt</string>
     <string name="settings_pairing_no_camera_title">Intet kamera tilgængeligt</string>
-    <string name="settings_pairing_no_camera_message">Kopiér det link, som `opencode pair` viser på din computer, og indsæt det her.</string>
+    <string name="settings_pairing_no_camera_message">Kopier koden eller linket, som `opencode link` udskriver på din computer, og indsæt det her.</string>
     <string name="settings_pairing_camera_off_title">Kameraadgang er slået fra</string>
-    <string name="settings_pairing_camera_off_message">Tillad kameraadgang i Indstillinger for at scanne QR-koden, eller indsæt det link, som `opencode pair` viser.</string>
+    <string name="settings_pairing_camera_off_message">Tillad kameraadgang i Indstillinger for at scanne QR-koden, eller indsæt koden eller linket, som `opencode link` udskriver.</string>
     <string name="settings_pairing_nothing_to_paste_title">Intet at indsætte</string>
-    <string name="settings_pairing_nothing_to_paste_message">Der er intet parringslink i udklipsholderen. Kopiér det link, som opencode pair viser, og prøv igen.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Din udklipsholder indeholder ikke en parringskode eller et link. Kopier det, som opencode link udskriver, og prøv igen.</string>
     <string name="settings_pairing_point_camera">Ret kameraet mod QR-koden</string>
     <string name="settings_pairing_paste_link">Indsæt parringslink</string>
-    <string name="settings_pairing_computer_hint">Åbn Indstillinger → Parring i OpenCode på din computer, eller kør %1$s i en terminal.</string>
+    <string name="settings_pairing_computer_hint">På den anden computer: åbn Indstillinger › Tilknyt → Tilknyt enhed, kør %1$s, eller skriv /link i TUI\'en.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Forbindelsesdiagnostik</string>
     <string name="settings_diagnosis_footer">Tjekker netværk, DNS og port på denne %1$s for at finde ud af, hvad der blokerer forbindelsen.</string>

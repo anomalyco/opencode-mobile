@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Set inn</string>
     <string name="settings_pairing_no_camera_title">Einki myndatól tøkt</string>
-    <string name="settings_pairing_no_camera_message">Avrita leinkjuna, sum `opencode pair` vísir á telduni, og set hana inn her.</string>
+    <string name="settings_pairing_no_camera_message">Avrita kotuna ella leinkjuna, sum `opencode link` skrivar út á tíni teldu, og set hana inn her.</string>
     <string name="settings_pairing_camera_off_title">Atgongd til myndatólið er sløkt</string>
-    <string name="settings_pairing_camera_off_message">Loyv atgongd til myndatólið í innstillingunum fyri at skanna QR-kotuna, ella set inn leinkjuna, sum `opencode pair` vísir.</string>
+    <string name="settings_pairing_camera_off_message">Loyv atgongd til myndatólið í Innstillingum fyri at skanna QR-kotuna, ella set inn kotuna ella leinkjuna, sum `opencode link` skrivar út.</string>
     <string name="settings_pairing_nothing_to_paste_title">Einki at seta inn</string>
-    <string name="settings_pairing_nothing_to_paste_message">Eingin paringarleinkja er á klippiborðinum. Avrita leinkjuna, sum opencode pair vísir, og royn aftur.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Á klippiborðinum er eingin paringarkota ella leinkja. Avrita tað, sum opencode link skrivar út, og royn aftur.</string>
     <string name="settings_pairing_point_camera">Vend myndatólinum móti QR-kotuni</string>
     <string name="settings_pairing_paste_link">Set paringarleinkju inn</string>
-    <string name="settings_pairing_computer_hint">Opna innstillingarnar í OpenCode → Paring á telduni, ella koyr %1$s í eini farstøð.</string>
+    <string name="settings_pairing_computer_hint">Á hini telduni kanst tú opna Innstillingar › Teng → Teng eind, koyra %1$s ella skriva /link í TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Sambandsgreining</string>
     <string name="settings_diagnosis_footer">Kannar netverk, DNS og portur hjá %1$s fyri at finna út av, hvat forðar fyri sambandinum.</string>

@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Kunne ikke indlæse serverdetaljer</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Denne parringskode er udløbet eller allerede brugt. Parringslinks virker kun én gang og udløber hurtigt – forhåndsvisning af links i Beskeder eller Slack kan bruge dem op. Hent en ny kode under Indstillinger › Parring i OpenCode Desktop eller kør `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Denne parringskode er udløbet eller allerede brugt. Parringslinks virker kun én gang og udløber hurtigt – forhåndsvisning af links i Beskeder eller Slack kan bruge dem op. Hent en ny kode under Indstillinger › Link i OpenCode Desktop, eller kør `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Kunne ikke parre, fordi denne server ikke understøtter parringslinks. Opdater OpenCode Desktop eller CLI på din computer, eller indtast serveren manuelt.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link er ikke tilgængelig på denne enhed. Forbind i stedet via Indtast en serveradresse.</string>
+    <string name="server_error_p2p_relay_unavailable">Kunne ikke nå OpenCode Link-relæet. Tjek din forbindelse, og prøv igen.</string>
+    <string name="server_error_p2p_pair_failed">Kunne ikke forbinde til den computer. Hent en ny kode under Indstillinger › Link eller kør `opencode link`, og prøv igen.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Indtast en gyldig HTTP- eller HTTPS-URL til serveren.</string>

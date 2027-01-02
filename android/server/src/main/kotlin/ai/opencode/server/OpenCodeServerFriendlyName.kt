@@ -52,6 +52,7 @@ private val OpenCodeServer.port: Int?
 /** A friendly name for an address: a URL, `host`, `host:port`, `[v6]:port` or a bare IPv6 address. */
 fun friendlyServerName(address: String): String {
     val trimmed = address.trim()
+    if (OpenCodeServer.parseP2PURL(trimmed) != null) return localized(R.string.server_friendly_name_opentunnel)
     // `UrlParts` reads the host as URLComponents does: `java.net.URI.host` is null for names
     // like `my_mac`, which would leave the whole address to name the server. An unbracketed
     // IPv6 address isn't an authority to URLComponents either (no host), so it falls through.
@@ -69,7 +70,7 @@ fun friendlyServerName(address: String): String {
         val last = host.split(":").lastOrNull { it.isNotEmpty() }.orEmpty()
         return if (last.isEmpty()) localized(R.string.server_friendly_name_fallback) else localized(R.string.server_friendly_name_numbered, last)
     }
-    if (OpenCodeServer.isOpenTunnelHost(host)) return localized(R.string.server_friendly_name_opentunnel)
+    if (OpenCodeServer.isOpenTunnelHost(host) || OpenCodeServer.isP2PVirtualHost(host)) return localized(R.string.server_friendly_name_opentunnel)
     val labels = host.split(".").filter { it.isNotEmpty() }
     if (labels.size == 4 && labels.all { label -> label.all(Char::isDigit) }) return localized(R.string.server_friendly_name_numbered, labels[3])
     val first = labels.firstOrNull()?.takeIf { it.isNotEmpty() } ?: return localized(R.string.server_friendly_name_fallback)

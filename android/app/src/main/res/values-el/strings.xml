@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Διεύθυνση διακομιστή</string>
     <string name="app_server_form_username">Όνομα χρήστη</string>
     <string name="app_server_form_password">Κωδικός πρόσβασης (προαιρετικό)</string>
+    <string name="app_server_form_code_optional">Κωδικός (προαιρετικό)</string>
+    <string name="app_server_form_use_password">Χρήση κωδικού πρόσβασης</string>
+    <string name="app_server_form_use_code">Χρήση κωδικού</string>
+    <string name="app_server_form_p2p_info">Συνδεδεμένο μέσω OpenCode Link με κρυπτογραφημένο κλειδί συσκευής.</string>
     <string name="app_server_form_hide_password_description">Απόκρυψη κωδικού πρόσβασης</string>
     <string name="app_server_form_show_password_description">Εμφάνιση κωδικού πρόσβασης</string>
     <string name="app_server_form_connect">Σύνδεση</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Ζευγοποίηση με %1$s;</string>
+    <string name="app_pairing_confirm_link_title">Σύνδεση με αυτόν τον υπολογιστή;</string>
+    <string name="app_pairing_confirm_link_message">Το OpenCode θα συνδεθεί μέσω OpenCode Link και θα μεταβεί σε αυτόν τον υπολογιστή.</string>
     <string name="app_pairing_confirm_try_one">Το OpenCode θα δοκιμάσει %1$s και θα συνδεθεί στην πρώτη διεύθυνση που θα απαντήσει.</string>
     <string name="app_pairing_confirm_pair_one">Το OpenCode θα κάνει ζευγοποίηση με %1$s και θα συνδεθεί εκεί.</string>
     <string name="app_pairing_confirm_try_two">Το OpenCode θα δοκιμάσει %1$s και %2$s και θα συνδεθεί στην πρώτη διεύθυνση που θα απαντήσει.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Έγινε σύνδεση με %1$s</string>
-    <string name="app_pairing_invalid_code">Αυτός δεν είναι κωδικός ζευγοποίησης του OpenCode. Ανοίξτε Ρυθμίσεις › Ζευγοποίηση στο OpenCode Desktop ή εκτελέστε opencode pair --remote και μετά σαρώστε τον κωδικό QR ή επικολλήστε τον σύνδεσμο.</string>
+    <string name="app_pairing_invalid_code">Αυτός δεν είναι κωδικός ζευγοποίησης του OpenCode. Ανοίξτε Ρυθμίσεις › Link στο OpenCode Desktop ή εκτελέστε opencode link και στη συνέχεια σαρώστε τον κωδικό QR ή επικολλήστε τον κωδικό.</string>
     <string name="app_pairing_unusable_address">Αδυναμία χρήσης του «%1$s» από αυτόν τον κωδικό ζευγοποίησης: %2$s.</string>
-    <string name="app_pairing_loopback">Αυτός ο διακομιστής ακούει μόνο στο localhost, οπότε αυτό το %1$s δεν έχει πρόσβαση σε αυτόν. Ανοίξτε Ρυθμίσεις › Ζευγοποίηση στο OpenCode Desktop ή εκτελέστε opencode pair --remote για να συνδεθείτε από οποιοδήποτε δίκτυο.</string>
+    <string name="app_pairing_loopback">Αυτός ο διακομιστής ακούει μόνο στο localhost, οπότε αυτό το %1$s δεν μπορεί να τον προσεγγίσει. Ανοίξτε Ρυθμίσεις › Link στο OpenCode Desktop ή εκτελέστε opencode link για σύνδεση από οποιοδήποτε δίκτυο.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Ο διακομιστής στον οποίο κάνατε κοινοποίηση δεν είναι πλέον αποθηκευμένος σε αυτή τη συσκευή. Συνδεθείτε ξανά και επαναλάβετε την κοινοποίηση.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">τελευταία χρήση</string>
-    <string name="app_server_form_hint_new">Για ζευγοποίηση, επικολλήστε τον σύνδεσμο που εμφανίζει η εντολή `opencode pair --remote` ή χρησιμοποιήστε τη διεύθυνση και τον κωδικό πρόσβασης του διακομιστή OpenCode. Το όνομα χρήστη είναι συνήθως opencode.</string>
+    <string name="app_server_form_hint_new">Συνδεθείτε απευθείας μέσω HTTP με διεύθυνση διακομιστή και προαιρετικό κωδικό από το `opencode link`, ή αλλάξτε σε κωδικό πρόσβασης.</string>
     <string name="app_server_form_hint_edit_paired">Οι αλλαγές αποθηκεύονται μόλις συνδεθεί ο διακομιστής. Έχει γίνει ζευγοποίηση, οπότε ο κωδικός πρόσβασής του είναι διακριτικό συνεδρίας. Σαρώστε νέο κωδικό ζευγοποίησης αντί να τον αλλάξετε.</string>
+    <string name="app_server_form_hint_edit_p2p">Οι αλλαγές αποθηκεύονται μόλις συνδεθεί αυτός ο διακομιστής. Για να συνδέσετε ξανά αυτόν τον υπολογιστή, σαρώστε έναν νέο κωδικό από Ρυθμίσεις › Link ή εκτελέστε `opencode link`.</string>
     <string name="app_server_form_hint_edit">Οι αλλαγές αποθηκεύονται μόλις συνδεθεί ο διακομιστής.</string>
 </resources>

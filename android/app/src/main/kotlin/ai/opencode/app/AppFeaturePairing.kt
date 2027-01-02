@@ -81,7 +81,7 @@ internal fun validatePairing(text: String): Result<OpenCodePairingLink> {
     }
     // `opencode pair` reports whatever the service is bound to. If that's only loopback, no
     // amount of retrying will help — say so precisely.
-    if (link.isLoopback) return Result.failure(OpenCodeClientError(loopbackPairingMessage))
+    if (link.isLoopback && !(link.isPairToken && !link.directHTTP)) return Result.failure(OpenCodeClientError(loopbackPairingMessage))
     return Result.success(link.normalizedForRedemption)
 }
 

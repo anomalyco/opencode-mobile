@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Server tafsilotlarini yuklab bo‘lmadi</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Bu juftlash kodining muddati tugagan yoki u allaqachon ishlatilgan. Juftlash havolalari bir marta ishlaydi va muddati tez tugaydi — Messages yoki Slack’da havolani oldindan ko‘rish ularni ishlatib qo‘yishi mumkin. OpenCode Desktop’dagi Sozlamalar › Juftlash bo‘limidan yangi kod oling yoki `opencode pair --remote` buyrug‘ini ishga tushiring.</string>
+    <string name="server_error_pairing_expired">Bu ulash kodining muddati tugagan yoki u allaqachon ishlatilgan. Ulash havolalari bir marta ishlaydi va muddati tez tugaydi — Messages yoki Slack’dagi havolani oldindan ko‘rish ularni ishlatib qo‘yishi mumkin. OpenCode Desktop’dagi Sozlamalar › Link bo‘limidan yangi kod oling yoki `opencode link` buyrug‘ini ishga tushiring.</string>
     <string name="server_error_pairing_unsupported">Bu server ulash havolalarini qo‘llab-quvvatlamagani uchun juftlab bo‘lmadi. Kompyuteringizda OpenCode Desktop yoki CLI’ni yangilang yoki serverni qo‘lda kiriting.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link bu qurilmada mavjud emas. Buning o‘rniga «Server manzilini kiritish» orqali ulaning.</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link relay serveriga bog‘lanib bo‘lmadi. Ulanishingizni tekshiring va qayta urinib ko‘ring.</string>
+    <string name="server_error_p2p_pair_failed">O‘sha kompyuter bilan ulanib bo‘lmadi. Sozlamalar › Link bo‘limidan yangi kod oling yoki `opencode link` buyrug‘ini ishga tushiring, so‘ng qayta urinib ko‘ring.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Serverning yaroqli HTTP yoki HTTPS URL manzilini kiriting.</string>

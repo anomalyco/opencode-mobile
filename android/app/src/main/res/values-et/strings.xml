@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Serveri aadress</string>
     <string name="app_server_form_username">Kasutajanimi</string>
     <string name="app_server_form_password">Parool (valikuline)</string>
+    <string name="app_server_form_code_optional">Kood (valikuline)</string>
+    <string name="app_server_form_use_password">Kasuta parooli</string>
+    <string name="app_server_form_use_code">Kasuta koodi</string>
+    <string name="app_server_form_p2p_info">Ühendatud OpenCode Linki kaudu krüpteeritud seadmevõtmega.</string>
     <string name="app_server_form_hide_password_description">Peida parool</string>
     <string name="app_server_form_show_password_description">Näita parooli</string>
     <string name="app_server_form_connect">Ühendage</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Kas siduda serveriga %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Kas siduda selle arvutiga?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode ühendub OpenCode Linki kaudu ja lülitub sellele arvutile.</string>
     <string name="app_pairing_confirm_try_one">OpenCode proovib aadressi %1$s ja lülitub esimesele vastavale aadressile.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode seob end serveriga %1$s ja lülitub sellele.</string>
     <string name="app_pairing_confirm_try_two">OpenCode proovib aadresse %1$s ja %2$s ning lülitub esimesele, mis vastab.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Ühendatud serveriga %1$s</string>
-    <string name="app_pairing_invalid_code">See pole OpenCode\'i sidumiskood. Ava OpenCode\'i töölauarakenduses Seaded › Sidumine või käivita opencode pair --remote, seejärel skaneeri QR-kood või kleebi link.</string>
+    <string name="app_pairing_invalid_code">See pole OpenCode\'i sidumiskood. Ava OpenCode\'i töölauarakenduses Seaded › Link või käivita opencode link, seejärel skaneeri QR-kood või kleebi kood.</string>
     <string name="app_pairing_unusable_address">Selle sidumiskoodi aadressi „%1$s” ei saanud kasutada: see %2$s.</string>
-    <string name="app_pairing_loopback">See server kuulab ainult aadressil localhost, nii et see %1$s ei pääse sellele ligi. Ava OpenCode\'i töölauarakenduses Seaded › Sidumine või käivita opencode pair --remote, et ühenduda mis tahes võrgust.</string>
+    <string name="app_pairing_loopback">See server kuulab ainult aadressil localhost, seega see %1$s ei pääse sellele ligi. Ava OpenCode\'i töölauarakenduses Seaded › Link või käivita opencode link, et ühenduda mis tahes võrgust.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Server, kuhu jagasid, pole enam selles seadmes salvestatud. Ühenda sellega uuesti ja proovi uuesti jagada.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">viimati kasutatud</string>
-    <string name="app_server_form_hint_new">Sidumiseks kleebi käsu `opencode pair --remote` väljastatud link või kasuta oma OpenCode\'i serveri aadressi ja parooli. Kasutajanimi on tavaliselt opencode.</string>
+    <string name="app_server_form_hint_new">Loo otseühendus üle HTTP serveri aadressi ja käsu `opencode link` valikulise koodiga või kasuta parooli.</string>
     <string name="app_server_form_hint_edit_paired">Muudatused salvestatakse, kui serveriga on ühendus loodud. See server on seotud, seega on selle parool seansitõend; parooli muutmise asemel skaneeri uus sidumiskood.</string>
+    <string name="app_server_form_hint_edit_p2p">Muudatused salvestatakse, kui see server ühendub. Selle arvuti uuesti sidumiseks skaneeri uus kood jaotisest Seaded › Link või käivita `opencode link`.</string>
     <string name="app_server_form_hint_edit">Muudatused salvestatakse, kui serveriga on ühendus loodud.</string>
 </resources>

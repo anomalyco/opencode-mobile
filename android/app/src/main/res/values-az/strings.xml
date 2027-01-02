@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Server ünvanı</string>
     <string name="app_server_form_username">İstifadəçi adı</string>
     <string name="app_server_form_password">Şifrə (istəyə bağlı)</string>
+    <string name="app_server_form_code_optional">Kod (istəyə bağlı)</string>
+    <string name="app_server_form_use_password">Şifrədən istifadə et</string>
+    <string name="app_server_form_use_code">Koddan istifadə et</string>
+    <string name="app_server_form_p2p_info">Şifrələnmiş cihaz açarı ilə OpenCode Link üzərindən qoşulub.</string>
     <string name="app_server_form_hide_password_description">Şifrəni gizlət</string>
     <string name="app_server_form_show_password_description">Şifrəni göstər</string>
     <string name="app_server_form_connect">Qoş</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">%1$s ilə cütləşdirilsin?</string>
+    <string name="app_pairing_confirm_link_title">Bu kompüterlə əlaqələndirilsin?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode, OpenCode Link ilə qoşulacaq və bu kompüterə keçəcək.</string>
     <string name="app_pairing_confirm_try_one">OpenCode %1$s ünvanını yoxlayacaq və ilk cavab verən ünvana keçəcək.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode %1$s ilə cütləşəcək və ona keçəcək.</string>
     <string name="app_pairing_confirm_try_two">OpenCode %1$s və %2$s ünvanlarını yoxlayacaq və ilk cavab verənə keçəcək.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">%1$s ilə bağlantı quruldu</string>
-    <string name="app_pairing_invalid_code">Bu, OpenCode cütləşdirmə kodu deyil. OpenCode Desktop-da Tənzimləmələr › Cütləşdirmə bölməsini açın və ya opencode pair --remote əmrini işə salın, sonra QR kodu skan edin və ya linki yapışdırın.</string>
+    <string name="app_pairing_invalid_code">Bu, OpenCode cütləşdirmə kodu deyil. OpenCode Desktop-da Tənzimləmələr › Link bölməsini açın və ya opencode link əmrini işə salın, sonra QR kodu skan edin və ya kodu yapışdırın.</string>
     <string name="app_pairing_unusable_address">Bu cütləşdirmə kodundakı “%1$s” istifadə edilə bilmədi: bu ünvan %2$s.</string>
-    <string name="app_pairing_loopback">Həmin server yalnız localhost-da dinləyir, buna görə bu %1$s ona qoşula bilmir. İstənilən şəbəkədən qoşulmaq üçün OpenCode Desktop-da Tənzimləmələr › Cütləşdirmə bölməsini açın və ya opencode pair --remote əmrini işə salın.</string>
+    <string name="app_pairing_loopback">Həmin server yalnız localhost-da dinləyir, ona görə bu %1$s ona çata bilmir. İstənilən şəbəkədən qoşulmaq üçün OpenCode Desktop-da Tənzimləmələr › Link bölməsini açın və ya opencode link əmrini işə salın.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Paylaşdığınız server artıq bu cihazda saxlanılmır. Ona yenidən qoşulun, sonra yenidən paylaşın.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">son istifadə</string>
-    <string name="app_server_form_hint_new">Cütləşdirmək üçün `opencode pair --remote` əmrinin göstərdiyi linki yapışdırın və ya OpenCode serverinizin ünvanını və parolunu daxil edin. İstifadəçi adı adətən opencode olur.</string>
+    <string name="app_server_form_hint_new">Server ünvanı və `opencode link` əmrindən alınan istəyə bağlı kodla HTTP üzərindən birbaşa qoşulun və ya şifrəyə keçin.</string>
     <string name="app_server_form_hint_edit_paired">Dəyişikliklər serverə qoşulduqda saxlanılır. Bu server cütləşdirilib, ona görə də parolu sessiya tokenidir; onu dəyişmək əvəzinə yeni cütləşdirmə kodunu skan edin.</string>
+    <string name="app_server_form_hint_edit_p2p">Dəyişikliklər bu server qoşulduqda saxlanılır. Bu kompüteri yenidən əlaqələndirmək üçün Tənzimləmələr › Link bölməsindən yeni kod skan edin və ya `opencode link` əmrini işə salın.</string>
     <string name="app_server_form_hint_edit">Dəyişikliklər serverə qoşulduqda saxlanılır.</string>
 </resources>

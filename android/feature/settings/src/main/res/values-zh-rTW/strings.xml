@@ -318,14 +318,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">貼上</string>
     <string name="settings_pairing_no_camera_title">無可用的相機</string>
-    <string name="settings_pairing_no_camera_message">複製電腦上 `opencode pair` 顯示的連結，再貼到這裡。</string>
+    <string name="settings_pairing_no_camera_message">在電腦上複製 `opencode link` 顯示的配對碼或連結，然後貼在這裡。</string>
     <string name="settings_pairing_camera_off_title">相機權限已關閉</string>
-    <string name="settings_pairing_camera_off_message">在設定中允許存取相機以掃描 QR 碼，或貼上 `opencode pair` 顯示的連結。</string>
+    <string name="settings_pairing_camera_off_message">在「設定」中允許存取相機以掃描 QR 碼，或貼上 `opencode link` 顯示的配對碼或連結。</string>
     <string name="settings_pairing_nothing_to_paste_title">沒有可貼上的內容</string>
-    <string name="settings_pairing_nothing_to_paste_message">剪貼簿中沒有配對連結。請複製 opencode pair 顯示的連結，再試一次。</string>
+    <string name="settings_pairing_nothing_to_paste_message">剪貼簿中沒有配對碼或連結。請複製 opencode link 顯示的內容，然後再試一次。</string>
     <string name="settings_pairing_point_camera">將相機對準 QR 碼</string>
     <string name="settings_pairing_paste_link">貼上配對連結</string>
-    <string name="settings_pairing_computer_hint">在電腦上開啟 OpenCode 的「設定 → 配對」，或在終端機執行 %1$s。</string>
+    <string name="settings_pairing_computer_hint">在另一台電腦上開啟「設定 › 連結 → 連結裝置」、執行 %1$s，或在 TUI 中輸入 /link。</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">連線診斷</string>
     <string name="settings_diagnosis_footer">檢查這台%1$s的網路、DNS 與連接埠，找出無法連線的原因。</string>

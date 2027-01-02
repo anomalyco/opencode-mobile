@@ -138,6 +138,8 @@ internal data class ServerInfoPayload(
     val pid: Int,
     val urls: List<String>? = null,
     val capabilities: ServerCapabilitiesPayload? = null,
+    val relays: List<String>? = null,
+    val hostname: String? = null,
 ) {
     /**
      * See [requestHealth]; `server.url` is the address that answered. A password, or a server
@@ -147,6 +149,7 @@ internal data class ServerInfoPayload(
      * have one (another LAN address could collide too), and it can't stay quiet about its addresses.
      */
     fun identifies(server: OpenCodeServer): Boolean {
+        if (server.isP2PURL) return true
         if (server.password.isNotEmpty() || server.candidateURLs.size <= 1) return true
         val others = server.candidateURLs.filter { it != server.url }
         if (!isLocal(server.url)) {
@@ -162,7 +165,30 @@ internal data class ServerInfoPayload(
 
 /** `/api/info` `capabilities`; absent on servers that predate it. */
 @Serializable
-internal data class ServerCapabilitiesPayload(val persistentPty: Boolean? = null)
+internal data class ServerCapabilitiesPayload(
+    val persistentPty: Boolean? = null,
+    val devices: DevicesCapabilitiesPayload? = null,
+)
+
+@Serializable
+internal data class DevicesCapabilitiesPayload(
+    val management: Boolean? = null,
+    val p2pPairing: Boolean? = null,
+    val relays: List<String>? = null,
+)
+
+internal data class PairIssuedPayload(val id: String, val code: String, val expiresIn: Long?) {
+    companion object {
+        fun decode(element: JsonElement): PairIssuedPayload {
+            val root = element.obj()
+            val body = root.opt("data") { it.obj() } ?: root
+            val id = body.opt("id") { it.str() }.orEmpty()
+            val code = body.req("code") { it.str() }
+            val expiresIn = body.opt("expires_in") { it.lng() }
+            return PairIssuedPayload(id = id, code = code, expiresIn = expiresIn)
+        }
+    }
+}
 
 private fun isLocal(url: String): Boolean {
     val route = ConnectionRoute.of(url)

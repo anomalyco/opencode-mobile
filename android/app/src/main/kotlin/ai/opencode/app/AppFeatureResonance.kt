@@ -328,7 +328,7 @@ internal val AppFeature.State.resonanceScreen: ResonanceScreen
         }
         return when (val connection = connection) {
             AppFeature.State.Connection.Pairing ->
-                screen.copy(page = ResonanceScreen.Page.Pairing(ResonanceScreen.PairingStep.redeeming), host = connectionAttempt?.server?.host)
+                screen.copy(page = ResonanceScreen.Page.Pairing(ResonanceScreen.PairingStep.redeeming), host = connectionAttempt?.server?.host?.ifEmpty { null })
             AppFeature.State.Connection.Connecting ->
                 screen.copy(page = ResonanceScreen.Page.Pairing(ResonanceScreen.PairingStep.connecting), host = connectionAttempt?.server?.host)
             is AppFeature.State.Connection.LoadingHome ->

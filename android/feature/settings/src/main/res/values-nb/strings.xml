@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Lim inn</string>
     <string name="settings_pairing_no_camera_title">Ikke noe kamera tilgjengelig</string>
-    <string name="settings_pairing_no_camera_message">Kopier lenken som `opencode pair` skriver ut på datamaskinen, og lim den inn her.</string>
+    <string name="settings_pairing_no_camera_message">Kopier koden eller lenken som `opencode link` skriver ut på datamaskinen din, og lim den inn her.</string>
     <string name="settings_pairing_camera_off_title">Kameratilgang er av</string>
-    <string name="settings_pairing_camera_off_message">Tillat kameratilgang i Innstillinger for å skanne QR-koden, eller lim inn lenken som `opencode pair` skriver ut.</string>
+    <string name="settings_pairing_camera_off_message">Tillat kameratilgang i Innstillinger for å skanne QR-koden, eller lim inn koden eller lenken som `opencode link` skriver ut.</string>
     <string name="settings_pairing_nothing_to_paste_title">Ingenting å lime inn</string>
-    <string name="settings_pairing_nothing_to_paste_message">Utklippstavlen har ingen sammenkoblingslenke. Kopier lenken som opencode pair skriver ut, og prøv igjen.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Utklippstavlen inneholder ingen paringskode eller lenke. Kopier den som opencode link skriver ut, og prøv igjen.</string>
     <string name="settings_pairing_point_camera">Rett kameraet mot QR-koden</string>
     <string name="settings_pairing_paste_link">Lim inn sammenkoblingslenke</string>
-    <string name="settings_pairing_computer_hint">Åpne Innstillinger → Sammenkobling i OpenCode på datamaskinen, eller kjør %1$s i en terminal.</string>
+    <string name="settings_pairing_computer_hint">På den andre datamaskinen åpner du Innstillinger › Tilkobling → Koble til enhet, kjører %1$s eller skriver /link i TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Tilkoblingsdiagnostikk</string>
     <string name="settings_diagnosis_footer">Sjekker nettverk, DNS og port på %1$s for å finne ut hva som hindrer tilkoblingen.</string>

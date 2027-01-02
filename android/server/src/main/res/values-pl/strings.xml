@@ -129,8 +129,11 @@
     <string name="server_error_load_server_details">Nie udało się wczytać szczegółów serwera</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Ten kod parowania wygasł lub został już użyty. Linki parowania są jednorazowe i szybko wygasają — podglądy linków w Wiadomościach lub na Slacku mogą je wykorzystać. Uzyskaj nowy kod w sekcji Ustawienia › Parowanie w OpenCode Desktop albo uruchom `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Ten kod parowania wygasł lub został już użyty. Linki parowania działają raz i szybko wygasają – podglądy linków w Wiadomościach lub Slacku mogą je wykorzystać. Uzyskaj nowy kod w Ustawieniach › Link w OpenCode Desktop lub uruchom `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Nie udało się sparować, bo ten serwer nie obsługuje linków parowania. Zaktualizuj OpenCode Desktop lub CLI na komputerze albo wpisz adres serwera ręcznie.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link nie jest dostępny na tym urządzeniu. Zamiast tego połącz się, wybierając „Wpisz adres serwera”.</string>
+    <string name="server_error_p2p_relay_unavailable">Nie udało się połączyć z serwerem przekaźnikowym OpenCode Link. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="server_error_p2p_pair_failed">Nie udało się połączyć z tym komputerem. Uzyskaj nowy kod w Ustawieniach › Link lub uruchom `opencode link`, a potem spróbuj ponownie.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Wpisz prawidłowy adres URL serwera HTTP lub HTTPS.</string>

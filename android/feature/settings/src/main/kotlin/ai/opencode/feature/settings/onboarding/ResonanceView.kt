@@ -112,6 +112,8 @@ fun ResonanceView(
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onHeadersChange: (List<OpenCodeServer.Header>) -> Unit,
+    onCodeChange: (String) -> Unit = {},
+    onUsePasswordAuthChange: (Boolean) -> Unit = {},
     send: (ResonanceFeature.Action) -> Unit,
     onDeepLinkCancel: (id: String) -> Unit,
     onDeepLinkPair: (id: String) -> Unit,
@@ -248,6 +250,8 @@ fun ResonanceView(
             onUsernameChange = onUsernameChange,
             onPasswordChange = onPasswordChange,
             onHeadersChange = onHeadersChange,
+            onCodeChange = onCodeChange,
+            onUsePasswordAuthChange = onUsePasswordAuthChange,
             send = send,
         )
         val deepLink = screen.deepLink
@@ -258,7 +262,7 @@ fun ResonanceView(
 }
 
 private const val BASE_BOTTOM = 28f
-private const val PAIR_COMMAND = "opencode pair --remote"
+private const val PAIR_COMMAND = "opencode link"
 
 /** Where pages sit and whether they flow. */
 @Immutable

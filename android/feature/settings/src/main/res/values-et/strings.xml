@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Kleebi</string>
     <string name="settings_pairing_no_camera_title">Kaamera pole saadaval</string>
-    <string name="settings_pairing_no_camera_message">Kopeeri link, mille `opencode pair` arvutis väljastab, ja kleebi see siia.</string>
+    <string name="settings_pairing_no_camera_message">Kopeeri kood või link, mille `opencode link` sinu arvutis kuvab, ja kleebi see siia.</string>
     <string name="settings_pairing_camera_off_title">Juurdepääs kaamerale on keelatud</string>
-    <string name="settings_pairing_camera_off_message">Luba seadetes juurdepääs kaamerale, et skaneerida QR-kood, või kleebi link, mille `opencode pair` väljastab.</string>
+    <string name="settings_pairing_camera_off_message">QR-koodi skaneerimiseks luba seadetes juurdepääs kaamerale või kleebi kood või link, mille `opencode link` kuvab.</string>
     <string name="settings_pairing_nothing_to_paste_title">Pole midagi kleepida</string>
-    <string name="settings_pairing_nothing_to_paste_message">Lõikelaual pole sidumislinki. Kopeeri link, mille opencode pair väljastab, ja proovi uuesti.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Lõikelaual pole sidumiskoodi ega -linki. Kopeeri see, mille opencode link kuvab, ja proovi uuesti.</string>
     <string name="settings_pairing_point_camera">Suuna kaamera QR-koodile</string>
     <string name="settings_pairing_paste_link">Kleebi sidumislink</string>
-    <string name="settings_pairing_computer_hint">Ava arvutis OpenCode’i Seaded → Sidumine või käivita terminalis %1$s.</string>
+    <string name="settings_pairing_computer_hint">Teises arvutis ava Seaded › Sidumine → Seo seade, käivita %1$s või sisesta TUI-s /link.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Ühenduse diagnostika</string>
     <string name="settings_diagnosis_footer">Kontrollib võrku, DNS-i ja porti, et leida, miks see %1$s ei ühendu.</string>

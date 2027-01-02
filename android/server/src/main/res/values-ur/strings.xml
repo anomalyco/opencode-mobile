@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">سرور کی تفصیلات لوڈ نہیں ہو سکیں</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">جوڑنے کے اس کوڈ کی میعاد ختم ہو چکی ہے یا یہ پہلے ہی استعمال ہو چکا ہے۔ جوڑنے کے لنکس صرف ایک بار کام کرتے ہیں اور جلد ختم ہو جاتے ہیں—Messages یا Slack میں لنک کا پیش منظر انہیں استعمال کر سکتا ہے۔ OpenCode Desktop میں ترتیبات › پیئرنگ سے نیا کوڈ حاصل کریں یا `opencode pair --remote` چلائیں۔</string>
+    <string name="server_error_pairing_expired">جوڑنے کے اس کوڈ کی میعاد ختم ہو گئی ہے یا یہ پہلے ہی استعمال ہو چکا ہے۔ جوڑنے کے لنکس ایک بار کام کرتے ہیں اور جلدی ختم ہو جاتے ہیں—Messages یا Slack میں لنک کا پیش منظر انہیں استعمال کر سکتا ہے۔ OpenCode ڈیسک ٹاپ میں ترتیبات › لنک سے نیا کوڈ حاصل کریں یا `opencode link` چلائیں۔</string>
     <string name="server_error_pairing_unsupported">پیئر نہیں ہو سکا کیونکہ یہ سرور جوڑنے کے لنکس کو سپورٹ نہیں کرتا۔ اپنے کمپیوٹر پر OpenCode Desktop یا CLI کو اپ ڈیٹ کریں، یا سرور دستی طور پر درج کریں۔</string>
+    <string name="server_error_p2p_unavailable">اس ڈیوائس پر OpenCode Link دستیاب نہیں ہے۔ اس کے بجائے \"سرور کا پتہ درج کریں\" میں سرور کے پتے سے منسلک ہوں۔</string>
+    <string name="server_error_p2p_relay_unavailable">OpenCode Link ریلے سے رابطہ نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="server_error_p2p_pair_failed">اس کمپیوٹر سے لنک نہیں ہو سکا۔ ترتیبات › لنک سے نیا کوڈ حاصل کریں یا `opencode link` چلائیں، پھر دوبارہ کوشش کریں۔</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">درست HTTP یا HTTPS سرور URL درج کریں۔</string>

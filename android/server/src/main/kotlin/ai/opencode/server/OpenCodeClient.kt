@@ -34,7 +34,10 @@ import ai.opencode.server.live.requestFamilyPendingRequests
 import ai.opencode.server.live.requestFindFiles
 import ai.opencode.server.live.requestForkSession
 import ai.opencode.server.live.requestGetSession
+import ai.opencode.server.live.requestCancelPairing
 import ai.opencode.server.live.requestHealth
+import ai.opencode.server.live.requestIssuePairing
+import ai.opencode.server.live.requestServerInfo
 import ai.opencode.server.live.requestHistoryPage
 import ai.opencode.server.live.requestHomeAttentionBreakdownSharingWindows
 import ai.opencode.server.live.requestHomeAttentionSharingWindows
@@ -160,6 +163,19 @@ import ai.opencode.server.model.OpenCodeFormAnswer
  * [OpenCodeClientError] (or `CancellationException`); every request goes through `NetworkRetry`
  * exactly once. Run a loop that owns its retries under `withRetryPolicy(RetryPolicy.once) { … }`.
  */
+data class OpenCodeServerInfo(
+    val version: String = "",
+    val hostname: String? = null,
+    val p2pPairing: Boolean = false,
+    val relays: List<String> = emptyList(),
+)
+
+data class OpenCodePairIssued(
+    val id: String,
+    val code: String,
+    val expiresIn: Long? = null,
+)
+
 data class OpenCodeClient(
     val health: suspend (server: OpenCodeServer) -> Unit,
     /** Redeems a one-time `opencode pair` link for a token-authenticated server, with its other addresses. */
@@ -367,6 +383,9 @@ data class OpenCodeClient(
     val homeAttentionBreakdown: (suspend (server: OpenCodeServer, roots: List<OpenCodeSession>, directories: List<String>) -> OpenCodeAttention)? = null,
     /** Every running background job on the server; null skips the read. */
     val allRunningJobs: (suspend (server: OpenCodeServer) -> List<OpenCodeJob>)? = null,
+    val serverInfo: suspend (server: OpenCodeServer, timeout: kotlin.time.Duration) -> OpenCodeServerInfo = { _, _ -> OpenCodeServerInfo() },
+    val issuePairing: suspend (server: OpenCodeServer) -> OpenCodePairIssued = { throw OpenCodeClientError("Unsupported") },
+    val cancelPairing: suspend (server: OpenCodeServer, id: String) -> Unit = { _, _ -> },
 ) {
     companion object Key : DependencyKey<OpenCodeClient> {
         /** The cache key [cachedMarkdownImage] takes for a Markdown image on `server`. */
@@ -485,6 +504,9 @@ data class OpenCodeClient(
             createTerminal = ::requestCreateTerminal,
             removeTerminal = ::requestRemoveTerminal,
             connectTerminal = ::subscribeTerminal,
+            serverInfo = ::requestServerInfo,
+            issuePairing = ::requestIssuePairing,
+            cancelPairing = ::requestCancelPairing,
         )
 
         /**

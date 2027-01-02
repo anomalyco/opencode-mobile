@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">Tidak dapat memuatkan butiran pelayan</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Kod pemasangan ini telah tamat tempoh atau sudah digunakan. Pautan pasangan hanya sah sekali dan cepat tamat tempoh—pratonton pautan dalam Messages atau Slack boleh menggunakannya terlebih dahulu. Dapatkan kod baharu dari Tetapan › Memasangkan dalam OpenCode Desktop atau jalankan `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Kod pasangan ini telah tamat tempoh atau sudah digunakan. Pautan pasangan hanya berfungsi sekali dan cepat tamat tempoh—pratonton pautan dalam Messages atau Slack boleh menggunakannya. Dapatkan kod baharu daripada Tetapan › Pautan dalam OpenCode Desktop atau jalankan `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Tidak dapat berpasangan kerana pelayan ini tidak menyokong pautan pasangan. Kemas kini OpenCode Desktop atau CLI pada komputer anda, atau masukkan pelayan secara manual.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link tidak tersedia pada peranti ini. Sebaliknya, sambung melalui pilihan Masukkan alamat pelayan.</string>
+    <string name="server_error_p2p_relay_unavailable">Tidak dapat menghubungi geganti OpenCode Link. Semak sambungan anda dan cuba lagi.</string>
+    <string name="server_error_p2p_pair_failed">Tidak dapat dipautkan dengan komputer itu. Dapatkan kod baharu daripada Tetapan › Pautan atau jalankan `opencode link`, kemudian cuba lagi.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Masukkan URL pelayan HTTP atau HTTPS yang sah.</string>

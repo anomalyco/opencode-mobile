@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">Gagal memuat detail server</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Kode pemasangan ini sudah kedaluwarsa atau sudah digunakan. Tautan pemasangan hanya berlaku sekali dan cepat kedaluwarsa—pratinjau tautan di Messages atau Slack bisa langsung menggunakannya. Dapatkan kode baru dari Pengaturan › Pemasangan di OpenCode Desktop atau jalankan `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Kode pemasangan ini kedaluwarsa atau sudah digunakan. Tautan pemasangan hanya berlaku sekali dan cepat kedaluwarsa—pratinjau tautan di Messages atau Slack bisa langsung menggunakannya. Dapatkan kode baru dari Pengaturan › Link di OpenCode Desktop atau jalankan `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Gagal memasangkan karena server ini tidak mendukung tautan pemasangan. Perbarui OpenCode Desktop atau CLI di komputer Anda, atau masukkan server secara manual.</string>
+    <string name="server_error_p2p_unavailable">OpenCode Link tidak tersedia di perangkat ini. Sebagai gantinya, hubungkan menggunakan alamat server di Masukkan alamat server.</string>
+    <string name="server_error_p2p_relay_unavailable">Tidak dapat menjangkau relay OpenCode Link. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="server_error_p2p_pair_failed">Tidak dapat menautkan ke komputer itu. Dapatkan kode baru dari Pengaturan › Link atau jalankan `opencode link`, lalu coba lagi.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Masukkan URL server HTTP atau HTTPS yang valid.</string>

@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">ޕޭސްޓް</string>
     <string name="settings_pairing_no_camera_title">ކެމެރާއެއް ލިބެން ނެތް</string>
-    <string name="settings_pairing_no_camera_message">ކޮމްޕިއުޓަރުގައި `opencode pair` އިން ދައްކާ ލިންކް ކޮޕީކޮށް، މިތަނުގައި ޕޭސްޓް ކުރާ.</string>
+    <string name="settings_pairing_no_camera_message">ތިބާގެ ކޮމްޕިއުޓަރުގައި `opencode link` އިން ދައްކާ ކޯޑް ނުވަތަ ލިންކް ކޮޕީކޮށް، މިތަނަށް ޕޭސްޓް ކުރާ.</string>
     <string name="settings_pairing_camera_off_title">ކެމެރާގެ ހުއްދަ އޮފް</string>
-    <string name="settings_pairing_camera_off_message">QR ކޯޑް ސްކޭން ކުރުމަށް ސެޓިންގްސް އިން ކެމެރާގެ ހުއްދަ ދީ، ނުވަތަ `opencode pair` އިން ދައްކާ ލިންކް ޕޭސްޓް ކުރާ.</string>
+    <string name="settings_pairing_camera_off_message">QR ކޯޑް ސްކޭން ކުރުމަށް ސެޓިންގްސްއިން ކެމެރާގެ ހުއްދަ ދީ، ނުވަތަ `opencode link` އިން ދައްކާ ކޯޑް ނުވަތަ ލިންކް ޕޭސްޓް ކުރާ.</string>
     <string name="settings_pairing_nothing_to_paste_title">ޕޭސްޓް ކުރާނެ އެއްޗެއް ނެތް</string>
-    <string name="settings_pairing_nothing_to_paste_message">ކްލިޕްބޯޑުގައި ޕެއަރިންގ ލިންކެއް ނެތް. opencode pair އިން ދައްކާ ލިންކް ކޮޕީކޮށްފައި އަލުން ޖައްސަވާ.</string>
+    <string name="settings_pairing_nothing_to_paste_message">ތިބާގެ ކްލިޕްބޯޑުގައި ޕެއަރިންގ ކޯޑެއް ނުވަތަ ލިންކެއް ނެތް. opencode link އިން ދައްކާ ކޯޑް ނުވަތަ ލިންކް ކޮޕީކޮށް، އަލުން ޖައްސަވާ.</string>
     <string name="settings_pairing_point_camera">QR ކޯޑަށް ކެމެރާ އަމާޒުކުރާ</string>
     <string name="settings_pairing_paste_link">ޕެއަރިންގ ލިންކް ޕޭސްޓް ކުރާ</string>
-    <string name="settings_pairing_computer_hint">ކޮމްޕިއުޓަރުގައި OpenCode ގެ ސެޓިންގްސް ← ޕެއަރިންގ ހުޅުވާ، ނުވަތަ ޓާމިނަލްގައި %1$s ހިންގާ.</string>
+    <string name="settings_pairing_computer_hint">އަނެއް ކޮމްޕިއުޓަރުގައި، ސެޓިންގްސް › ލިންކް ← ޑިވައިސް ލިންކްކުރުން ހުޅުވާ، %1$s ހިންގާ، ނުވަތަ TUI ގައި /link ޓައިޕްކުރާ.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">ގުޅުމުގެ ޑައިގްނޯސްޓިކްސް</string>
     <string name="settings_diagnosis_footer">ގުޅުމަށް ހުރަސްއަޅަނީ ކޮން ކަމެއްތޯ ހޯދުމަށް މި %1$s ގެ ނެޓްވޯކް، DNS، އަދި ޕޯޓް ޗެކްކުރެއެވެ.</string>

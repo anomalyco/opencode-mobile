@@ -36,6 +36,10 @@
     <string name="app_server_form_address">آدرس سرور</string>
     <string name="app_server_form_username">نام کاربری</string>
     <string name="app_server_form_password">رمز عبور</string>
+    <string name="app_server_form_code_optional">کد (اختیاری)</string>
+    <string name="app_server_form_use_password">استفاده از رمز عبور</string>
+    <string name="app_server_form_use_code">استفاده از کد</string>
+    <string name="app_server_form_p2p_info">از طریق OpenCode Link با کلید رمزگذاری‌شده دستگاه متصل است.</string>
     <string name="app_server_form_hide_password_description">پنهان کردن رمز عبور</string>
     <string name="app_server_form_show_password_description">نمایش رمز عبور</string>
     <string name="app_server_form_connect">اتصال</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">جفت‌سازی با %1$s؟</string>
+    <string name="app_pairing_confirm_link_title">پیوند با این رایانه؟</string>
+    <string name="app_pairing_confirm_link_message">OpenCode از طریق OpenCode Link متصل شده و به این رایانه منتقل می‌شود.</string>
     <string name="app_pairing_confirm_try_one">OpenCode اتصال به %1$s را امتحان می‌کند و به اولین آدرسی که پاسخ دهد منتقل می‌شود.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode با %1$s جفت‌سازی می‌کند و به آن منتقل می‌شود.</string>
     <string name="app_pairing_confirm_try_two">OpenCode اتصال به %1$s و %2$s را امتحان می‌کند و به اولین موردی که پاسخ دهد منتقل می‌شود.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">به %1$s متصل شد</string>
-    <string name="app_pairing_invalid_code">این کد جفت‌سازی OpenCode نیست. در OpenCode Desktop به تنظیمات › جفت‌سازی بروید یا opencode pair --remote را اجرا کنید، سپس کد QR را اسکن کنید یا پیوند را بچسبانید.</string>
+    <string name="app_pairing_invalid_code">این کد جفت‌سازی OpenCode نیست. در OpenCode Desktop به تنظیمات › پیوند بروید یا opencode link را اجرا کنید، سپس کد QR را اسکن کنید یا کد را بچسبانید.</string>
     <string name="app_pairing_unusable_address">استفاده از «%1$s» در این کد جفت‌سازی ممکن نشد: %2$s.</string>
-    <string name="app_pairing_loopback">این سرور فقط روی localhost گوش می‌دهد، بنابراین این %1$s نمی‌تواند به آن دسترسی داشته باشد. برای اتصال از هر شبکه‌ای، در OpenCode Desktop به تنظیمات › جفت‌سازی بروید یا opencode pair --remote را اجرا کنید.</string>
+    <string name="app_pairing_loopback">آن سرور فقط روی localhost گوش می‌دهد، بنابراین این %1$s نمی‌تواند به آن دسترسی داشته باشد. برای اتصال از هر شبکه‌ای، در OpenCode Desktop به تنظیمات › پیوند بروید یا opencode link را اجرا کنید.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">سروری که با آن اشتراک‌گذاری کردید دیگر در این دستگاه ذخیره نیست. دوباره به آن متصل شوید، سپس دوباره اشتراک‌گذاری کنید.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">آخرین استفاده</string>
-    <string name="app_server_form_hint_new">برای جفت‌سازی، پیوندی را که `opencode pair --remote` نمایش می‌دهد بچسبانید، یا از آدرس و رمز عبوری که سرور OpenCode شما با آن اجرا می‌شود استفاده کنید. نام کاربری معمولاً opencode است.</string>
+    <string name="app_server_form_hint_new">مستقیماً از طریق HTTP با آدرس سرور و کد اختیاری از `opencode link` متصل شوید، یا از رمز عبور استفاده کنید.</string>
     <string name="app_server_form_hint_edit_paired">تغییرات پس از اتصال این سرور ذخیره می‌شوند. این سرور جفت‌سازی شده است، بنابراین رمز عبور آن یک توکن جلسه است؛ به‌جای تغییر آن، یک کد جفت‌سازی جدید اسکن کنید.</string>
+    <string name="app_server_form_hint_edit_p2p">تغییرات پس از اتصال این سرور ذخیره می‌شوند. برای پیوند دوباره این رایانه، کد جدیدی از تنظیمات › پیوند اسکن کنید یا `opencode link` را اجرا کنید.</string>
     <string name="app_server_form_hint_edit">تغییرات پس از اتصال این سرور ذخیره می‌شوند.</string>
 </resources>

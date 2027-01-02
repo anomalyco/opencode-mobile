@@ -1,0 +1,6 @@
+repo: anomalyco/blood-p2p
+tag: v0.6.0
+commit: 86eaf73502f3d351ded9b5ffea060f25c247b1b5
+files:
+  android/server/src/main/jniLibs/arm64-v8a/libblood_p2p-android-arm64.so: c56ebc75019ec2eaf02b6b080901b7abc1af3e4c66a73ed6bf499e5123c69d32
+  android/server/src/main/cpp/blood_p2p.h: cdc910ad29160ca6ea88087750ecc73509298d93fdba396d181a61c57c779bae

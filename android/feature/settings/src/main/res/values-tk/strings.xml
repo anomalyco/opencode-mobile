@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Goý</string>
     <string name="settings_pairing_no_camera_title">Kamera elýeterli däl</string>
-    <string name="settings_pairing_no_camera_message">Kompýuteriňizde `opencode pair` buýrugynyň görkezýän baglanyşygyny göçüriň we şu ýere goýuň.</string>
+    <string name="settings_pairing_no_camera_message">Kompýuteriňizde `opencode link` buýrugynyň görkezýän koduny ýa-da baglanyşygyny göçüriň, soňra bu ýere goýuň.</string>
     <string name="settings_pairing_camera_off_title">Kamera rugsady öçürilen</string>
-    <string name="settings_pairing_camera_off_message">QR koduny skanirlemek üçin Sazlamalarda kamera rugsat beriň ýa-da `opencode pair` buýrugynyň görkezýän baglanyşygyny goýuň.</string>
+    <string name="settings_pairing_camera_off_message">QR koduny skanirlemek üçin Sazlamalarda kamera rugsat beriň ýa-da `opencode link` buýrugynyň görkezýän koduny ýa-da baglanyşygyny goýuň.</string>
     <string name="settings_pairing_nothing_to_paste_title">Goýmaga zat ýok</string>
-    <string name="settings_pairing_nothing_to_paste_message">Göçürme paneliňizde jübütleşdiriş baglanyşygy ýok. opencode pair buýrugynyň görkezýän baglanyşygyny göçüriň we täzeden synanyşyň.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Buferiňizde jübütleşdiriş kody ýa-da baglanyşygy ýok. opencode link buýrugynyň görkezýänini göçüriň, soňra täzeden synanyşyň.</string>
     <string name="settings_pairing_point_camera">Kamerany QR koduna gönükdiriň</string>
     <string name="settings_pairing_paste_link">Jübütleşdiriş baglanyşygyny goý</string>
-    <string name="settings_pairing_computer_hint">Kompýuteriňizde OpenCode programmasynyň Sazlamalar → Jübütleşdiriş bölümini açyň ýa-da terminalda %1$s işlediň.</string>
+    <string name="settings_pairing_computer_hint">Beýleki kompýuterde Sazlamalar › Baglanyşyk → Enjamy bagla açyň, %1$s buýrugyny işlediň ýa-da TUI-de /link ýazyň.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Baglanyşyk diagnostikasy</string>
     <string name="settings_diagnosis_footer">Bu %1$s üçin tory, DNS-i we porty barlap, baglanyşyga nämäniň päsgel berýändigini tapýar.</string>

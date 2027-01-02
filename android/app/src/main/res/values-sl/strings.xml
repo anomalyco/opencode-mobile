@@ -36,6 +36,10 @@
     <string name="app_server_form_address">Naslov strežnika</string>
     <string name="app_server_form_username">Uporabniško ime</string>
     <string name="app_server_form_password">Geslo (neobvezno)</string>
+    <string name="app_server_form_code_optional">Koda (neobvezno)</string>
+    <string name="app_server_form_use_password">Uporabi geslo</string>
+    <string name="app_server_form_use_code">Uporabi kodo</string>
+    <string name="app_server_form_p2p_info">Povezano prek OpenCode Link s šifriranim ključem naprave.</string>
     <string name="app_server_form_hide_password_description">Skrij geslo</string>
     <string name="app_server_form_show_password_description">Pokaži geslo</string>
     <string name="app_server_form_connect">Poveži</string>
@@ -61,6 +65,8 @@
 
     <!-- Pairing confirmation (AppFeature.PendingPairing) -->
     <string name="app_pairing_confirm_title">Seznanim s strežnikom %1$s?</string>
+    <string name="app_pairing_confirm_link_title">Povežem s tem računalnikom?</string>
+    <string name="app_pairing_confirm_link_message">OpenCode se bo povezal prek OpenCode Link in preklopil na ta računalnik.</string>
     <string name="app_pairing_confirm_try_one">OpenCode bo poskusil naslov %1$s in preklopil na prvi naslov, ki se odzove.</string>
     <string name="app_pairing_confirm_pair_one">OpenCode se bo seznanil s strežnikom %1$s in preklopil nanj.</string>
     <string name="app_pairing_confirm_try_two">OpenCode bo poskusil naslova %1$s in %2$s ter preklopil na prvega, ki se odzove.</string>
@@ -92,16 +98,17 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">Povezava s strežnikom %1$s je vzpostavljena</string>
-    <string name="app_pairing_invalid_code">To ni koda za seznanjanje OpenCode. Odprite Nastavitve › Seznanjanje v OpenCode Desktop ali zaženite opencode pair --remote in nato skenirajte kodo QR ali prilepite povezavo.</string>
+    <string name="app_pairing_invalid_code">To ni koda za seznanjanje OpenCode. Odpri Nastavitve › Povezava v OpenCode Desktop ali zaženi opencode link, nato skeniraj QR kodo ali prilepi kodo.</string>
     <string name="app_pairing_unusable_address">Naslova »%1$s« iz te kode za seznanjanje ni mogoče uporabiti, ker %2$s.</string>
-    <string name="app_pairing_loopback">Ta strežnik posluša samo na naslovu localhost, zato ga ta %1$s ne more doseči. Odprite Nastavitve › Seznanjanje v OpenCode Desktop ali zaženite opencode pair --remote za povezavo iz katerega koli omrežja.</string>
+    <string name="app_pairing_loopback">Ta strežnik posluša samo na lokalnem gostitelju, zato ga ta %1$s ne more doseči. Odpri Nastavitve › Povezava v OpenCode Desktop ali zaženi opencode link za povezavo iz katerega koli omrežja.</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">Strežnik, v katerega ste delili vsebino, ni več shranjen v tej napravi. Znova se povežite z njim in ponovite deljenje.</string>
 
     <!-- Saved server rows and server form hints (AppView) -->
     <string name="app_servers_last_used">nazadnje uporabljen</string>
-    <string name="app_server_form_hint_new">Za seznanjanje prilepite povezavo, ki jo izpiše `opencode pair --remote`, ali uporabite naslov in geslo strežnika OpenCode. Uporabniško ime je običajno opencode.</string>
+    <string name="app_server_form_hint_new">Poveži se neposredno prek HTTP z naslovom strežnika in neobvezno kodo iz `opencode link` ali preklopi na geslo.</string>
     <string name="app_server_form_hint_edit_paired">Spremembe se shranijo, ko se vzpostavi povezava s tem strežnikom. Strežnik je bil seznanjen, zato je njegovo geslo žeton seje; namesto spreminjanja gesla skenirajte novo kodo za seznanjanje.</string>
+    <string name="app_server_form_hint_edit_p2p">Spremembe se shranijo, ko se ta strežnik poveže. Če želiš ta računalnik znova povezati, skeniraj novo kodo v Nastavitvah › Povezava ali zaženi `opencode link`.</string>
     <string name="app_server_form_hint_edit">Spremembe se shranijo, ko se vzpostavi povezava s tem strežnikom.</string>
 </resources>

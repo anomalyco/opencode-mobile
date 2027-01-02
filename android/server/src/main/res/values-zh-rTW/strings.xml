@@ -111,8 +111,11 @@
     <string name="server_error_load_server_details">無法載入伺服器詳細資訊</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">此配對碼已過期或已被使用。配對連結只能使用一次且很快就會過期，「訊息」或 Slack 的連結預覽可能會先把它用掉。請在 OpenCode 桌面版的「設定 › 配對」取得新的配對碼，或執行 `opencode pair --remote`。</string>
+    <string name="server_error_pairing_expired">此配對碼已過期或已使用。配對連結僅能使用一次且很快會過期，「訊息」或 Slack 的連結預覽可能會先將它用掉。請從 OpenCode 桌面版的「設定 › 連結」取得新的配對碼，或執行 `opencode link`。</string>
     <string name="server_error_pairing_unsupported">無法配對，因為此伺服器不支援配對連結。請更新電腦上的 OpenCode 桌面版或 CLI，或手動輸入伺服器資訊。</string>
+    <string name="server_error_p2p_unavailable">此裝置無法使用 OpenCode Link。請改從「輸入伺服器 URL」使用伺服器位址連線。</string>
+    <string name="server_error_p2p_relay_unavailable">無法連線至 OpenCode Link 中繼伺服器。請檢查你的連線並再試一次。</string>
+    <string name="server_error_p2p_pair_failed">無法與那台電腦連結。請從「設定 › 連結」取得新的配對碼，或執行 `opencode link`，然後再試一次。</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">請輸入有效的 HTTP 或 HTTPS 伺服器 URL。</string>

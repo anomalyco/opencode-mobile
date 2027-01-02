@@ -7,6 +7,10 @@ import ai.opencode.server.internal.percentEncodeQueryComponent
 import ai.opencode.server.model.AgentFileReference
 import ai.opencode.server.model.MachinePath
 import ai.opencode.server.model.trimmedWhitespace
+import ai.opencode.server.p2p.P2pCrypto
+import ai.opencode.server.p2p.formatP2pVirtualHost
+import ai.opencode.server.p2p.isP2pVirtualHost
+import ai.opencode.server.p2p.parseP2pVirtualHost
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import okhttp3.HttpUrl
@@ -50,6 +54,10 @@ data class OpenCodeServer(
      * ([displayName]). Kept apart from [name] so it never passes for one the user chose.
      */
     val reportedHostname: String? = null,
+    val p2pServerPub: String? = null,
+    val p2pRelays: List<String> = emptyList(),
+    val p2pDeviceID: String? = null,
+    val directHTTP: Boolean = false,
 ) {
     @Serializable
     data class Header(val name: String, val value: String) {
@@ -68,17 +76,54 @@ data class OpenCodeServer(
     /** The address currently in use. Saved entries are deduplicated by [persistenceID]. */
     val id: String get() = url
 
+    @Transient
+    val normalizedP2PServerPub: String? = p2pServerPub?.trim()?.lowercase()?.takeIf(P2pCrypto::isHex64)
+
+    @Transient
+    val isP2PURL: Boolean = parseP2PURL(url) != null
+
+    @Transient
+    val p2pURL: String? = if (!directHTTP && normalizedP2PServerPub != null) "p2p://$normalizedP2PServerPub" else null
+
+    @Transient
+    val hasP2P: Boolean = normalizedP2PServerPub != null || isP2PURL
+
+    private val effectiveP2PPub: String? get() = normalizedP2PServerPub ?: parseP2PURL(url)
+
     /** Every address to try, primary first, deduplicated. */
     @Transient
-    val candidateURLs: List<String> = if (alternateURLs.isEmpty()) listOf(url) else (listOf(url) + alternateURLs).distinct()
+    val candidateURLs: List<String> = buildList {
+        p2pURL?.let(::add)
+        add(url)
+        addAll(alternateURLs)
+    }.distinct()
 
-    /** Stable across whichever LAN/tailnet address won the latest connection. */
     @Transient
-    val persistenceID: String =
-        if (alternateURLs.isEmpty()) "$username|$url" else (listOf(username) + candidateURLs.sorted()).joinToString("|")
+    val isP2POnly: Boolean = hasP2P && candidateURLs.none(::isHTTPURL)
+
+    /** Stable across whichever LAN/tailnet address won the latest connection, and across P2P auto-upgrade. */
+    @Transient
+    val persistenceID: String = run {
+        val raw = (listOf(url) + alternateURLs).distinct()
+        val http = raw.filter(::isHTTPURL)
+        when {
+            http.size == 1 -> "$username|${http[0]}"
+            http.size > 1 -> (listOf(username) + http.sorted()).joinToString("|")
+            else -> {
+                val pub = normalizedP2PServerPub ?: parseP2PURL(url)
+                if (pub != null) "$username|p2p://$pub"
+                else if (raw.size <= 1) "$username|$url"
+                else (listOf(username) + raw.sorted()).joinToString("|")
+            }
+        }
+    }
 
     /** The same server under a changed address set or username still replaces its old entry. */
-    fun supersedes(saved: OpenCodeServer): Boolean = saved.persistenceID == persistenceID || saved.url == url || ServerAddress.of(saved.url) == ServerAddress.of(url)
+    fun supersedes(saved: OpenCodeServer): Boolean {
+        val pub = effectiveP2PPub
+        if (pub != null && pub == saved.effectiveP2PPub) return true
+        return saved.persistenceID == persistenceID || saved.url == url || ServerAddress.of(saved.url) == ServerAddress.of(url)
+    }
 
     /**
      * This server with [preferred]'s address order, when both list the same addresses. Pairing
@@ -102,7 +147,9 @@ data class OpenCodeServer(
             if (preferred.isEmpty()) return candidateURLs
             val preferredIsDirect = preferred.any { ConnectionRoute.of(it).isDirect }
             val first = mutableListOf<String>()
+            p2pURL?.let { first += it }
             for (candidate in candidateURLs) {
+                if (candidate == p2pURL) continue
                 if (candidate in preferred) {
                     first += candidate
                 } else if (!preferredIsDirect && ConnectionRoute.of(candidate).isDirect) {
@@ -117,8 +164,10 @@ data class OpenCodeServer(
     /** "127.0.0.1:4096" — the address in use, without its scheme. */
     val host: String
         get() {
+            if (isP2PURL) return P2P_HOST_LABEL
             val parts = UrlParts.parse(url) ?: return url
             val host = parts.host ?: return url
+            if (isP2PVirtualHost(host)) return P2P_HOST_LABEL
             val port = parts.port ?: return host
             return "$host:$port"
         }
@@ -140,7 +189,9 @@ data class OpenCodeServer(
         get() {
             val reported = reportedHostname?.trim().orEmpty()
             if (reported.isNotEmpty()) return reported
-            return machineName(preferredHostname ?: host)
+            preferredHostname?.let { return machineName(it) }
+            if (isP2PURL) return localized(R.string.server_friendly_name_opentunnel)
+            return machineName(host)
         }
 
     /**
@@ -149,7 +200,10 @@ data class OpenCodeServer(
      */
     val preferredHostname: String?
         get() {
-            val hosts = candidateURLs.mapNotNull { UrlParts.parse(it)?.host?.lowercase()?.ifEmpty { null } }
+            val hosts = candidateURLs
+                .filterNot { parseP2PURL(it) != null }
+                .mapNotNull { UrlParts.parse(it)?.host?.lowercase()?.ifEmpty { null } }
+                .filterNot(::isP2PVirtualHost)
             hosts.firstOrNull { it.endsWith(".ts.net") || it.endsWith(".local") }?.let { return it }
             hosts.firstOrNull { it.endsWith(".exe.xyz") }?.let { return it }
             return hosts.firstOrNull { host ->
@@ -164,12 +218,20 @@ data class OpenCodeServer(
             // OkHttp refuses control and non-ASCII characters that URLSession would send; skip those.
             try { request.header(header.name, header.value) } catch (_: IllegalArgumentException) {}
         }
-        basicAuthorization?.let { request.header("Authorization", it) }
+        val targetHost = runCatching { request.build().url.host }.getOrNull()
+        if (!isP2PURL && !isP2PVirtualHost(targetHost)) {
+            basicAuthorization?.let { request.header("Authorization", it) }
+        }
         return request
     }
 
     /** Whether [url] shares scheme, host, and effective port with any of this server's addresses. */
     fun matchesOrigin(url: String): Boolean {
+        val pub = effectiveP2PPub
+        if (pub != null) {
+            val targetPub = parseP2PURL(url) ?: UrlParts.parse(url)?.host?.let(::parseP2pVirtualHost)
+            if (targetPub != null && targetPub == pub) return true
+        }
         val target = HttpOrigin.of(UrlParts.parse(url) ?: return false) ?: return false
         return candidateURLs.any { candidate ->
             val parts = UrlParts.parse(candidate.trimmedWhitespace()) ?: return@any false
@@ -219,22 +281,27 @@ data class OpenCodeServer(
         return saved.none { supersedes(it) || it.candidateURLs.any { url -> ServerAddress.of(url) in addresses } }
     }
 
-    val isSecure: Boolean get() = url.lowercase().startsWith("https")
+    val isSecure: Boolean get() = url.lowercase().startsWith("https") || isP2PURL
 
-    /** Paired via a V2 `opencode pair` link: the password is a signed session token (`<expiry>.<signature>`). */
-    val usesPairingToken: Boolean get() = PAIRING_TOKEN.matches(password)
+    /** Paired via a V2 pairing link: the password is a signed session token or device token. */
+    val usesPairingToken: Boolean get() = password.startsWith("ocdev_") || PAIRING_TOKEN.matches(password)
 
     /**
      * [path] on this server, replacing any query or fragment in the saved address.
-     * Null unless the trimmed address is HTTP(S) with a host.
+     * Null unless the trimmed address is HTTP(S) with a host or a `p2p://<64-hex>` address.
      */
     fun endpoint(path: String, query: List<Pair<String, String>> = emptyList()): HttpUrl? {
         val trimmed = url.trimmedWhitespace()
-        val parts = UrlParts.parse(trimmed) ?: return null
-        val scheme = parts.scheme?.lowercase()
-        if (scheme != "http" && scheme != "https") return null
-        if (parts.host.isNullOrEmpty()) return null
-        val base = trimmed.toHttpUrlOrNull() ?: return null
+        val p2pPub = parseP2PURL(trimmed)
+        val base = if (p2pPub != null) {
+            "http://${formatP2pVirtualHost(p2pPub)}".toHttpUrlOrNull() ?: return null
+        } else {
+            val parts = UrlParts.parse(trimmed) ?: return null
+            val scheme = parts.scheme?.lowercase()
+            if (scheme != "http" && scheme != "https") return null
+            if (parts.host.isNullOrEmpty()) return null
+            trimmed.toHttpUrlOrNull() ?: return null
+        }
         val builder = base.newBuilder()
             .encodedPath(percentEncodePath(path).let { if (it.startsWith("/")) it else "/$it" })
             .query(null)
@@ -308,6 +375,26 @@ data class OpenCodeServer(
 
     companion object {
         private val PAIRING_TOKEN = Regex("^[0-9]{10,}\\.[A-Za-z0-9_-]{20,}$")
+        const val P2P_HOST_LABEL = "OpenCode Link"
+
+        fun parseP2PURL(url: String): String? {
+            val trimmed = url.trim()
+            val sep = trimmed.indexOf("://")
+            if (sep < 0 || !trimmed.substring(0, sep).equals("p2p", ignoreCase = true)) return null
+            val rest = trimmed.substring(sep + 3)
+            val end = rest.indexOfFirst { it == '/' || it == '?' || it == '#' }.let { if (it < 0) rest.length else it }
+            val host = rest.substring(0, end).trim().lowercase().removeSuffix(".p2p")
+            return if (P2pCrypto.isHex64(host)) host else null
+        }
+
+        fun isP2PVirtualHost(host: String?): Boolean = isP2pVirtualHost(host)
+
+        fun isP2PURL(url: String): Boolean = parseP2PURL(url) != null
+
+        private fun isHTTPURL(url: String): Boolean {
+            val scheme = UrlParts.parse(url.trim())?.scheme?.lowercase()
+            return scheme == "http" || scheme == "https"
+        }
 
         /**
          * "http://100.64.0.3:4096": scheme, host and port, lowercased, with the scheme's default
@@ -328,8 +415,11 @@ data class OpenCodeServer(
          * for an OpenTunnel address, or the whole address for an IP.
          */
         fun machineName(host: String): String {
+            if (parseP2PURL(host) != null || host == P2P_HOST_LABEL) return localized(R.string.server_friendly_name_opentunnel)
             val address = if (host.startsWith("[")) host else host.split(":", limit = 2).firstOrNull() ?: host
-            if (isOpenTunnelHost(address)) return localized(R.string.server_friendly_name_opentunnel)
+            if (isOpenTunnelHost(address) || isP2PVirtualHost(address) || P2pCrypto.isHex64(address)) {
+                return localized(R.string.server_friendly_name_opentunnel)
+            }
             val labels = address.split(".").filter { it.isNotEmpty() }
             if (labels.size <= 1 || address.all { it.isDigit() || it == '.' }) return host
             return labels.first()
@@ -378,7 +468,10 @@ data class OpenCodeServer(
         fun reachabilityRank(url: String): Int {
             val parts = UrlParts.parse(url)
             if (parts?.host.isNullOrEmpty()) return 8
-            val scope = when (ConnectionRoute.of(url)) {
+            val route = ConnectionRoute.of(url)
+            if (route == ConnectionRoute.Link) return -1
+            val scope = when (route) {
+                ConnectionRoute.Link -> 0
                 ConnectionRoute.Internet -> 0
                 ConnectionRoute.Tailscale -> 1
                 ConnectionRoute.LocalNetwork -> 2
@@ -409,6 +502,7 @@ value class ServerAddress private constructor(val url: String) {
 
 /** How the phone reaches the server, from the address in use. */
 enum class ConnectionRoute(val rawValue: String) {
+    Link("OpenCode Link"),
     Tailscale("Tailscale"),
     LocalNetwork("Local Network"),
     Loopback("Loopback"),
@@ -417,7 +511,7 @@ enum class ConnectionRoute(val rawValue: String) {
     /** What the route reads as on screen; [rawValue] stays English for logs. */
     val title: String
         get() = when (this) {
-            Tailscale -> rawValue
+            Link, Tailscale -> rawValue
             LocalNetwork -> localized(R.string.server_connection_route_local_network)
             Loopback -> localized(R.string.server_connection_route_loopback)
             Internet -> localized(R.string.server_connection_route_internet)
@@ -427,7 +521,10 @@ enum class ConnectionRoute(val rawValue: String) {
     val isDirect: Boolean get() = this == Tailscale || this == LocalNetwork
 
     companion object {
-        fun of(url: String): ConnectionRoute = HostAddress.ofUrl(url)?.route ?: Internet
+        fun of(url: String): ConnectionRoute {
+            if (OpenCodeServer.parseP2PURL(url) != null) return Link
+            return HostAddress.ofUrl(url)?.route ?: Internet
+        }
     }
 }
 
@@ -476,6 +573,7 @@ data class HostAddress(
                     if (uniqueLocal || linkLocal) ConnectionRoute.LocalNetwork else ConnectionRoute.Internet
                 }
                 Kind.Name -> when {
+                    OpenCodeServer.isP2PVirtualHost(host) -> ConnectionRoute.Link
                     host.endsWith(".ts.net") -> ConnectionRoute.Tailscale
                     host.endsWith(".local") -> ConnectionRoute.LocalNetwork
                     else -> ConnectionRoute.Internet

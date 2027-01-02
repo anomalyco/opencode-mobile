@@ -330,14 +330,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Wklej</string>
     <string name="settings_pairing_no_camera_title">Brak dostępnego aparatu</string>
-    <string name="settings_pairing_no_camera_message">Skopiuj link wyświetlony przez `opencode pair` na komputerze i wklej go tutaj.</string>
+    <string name="settings_pairing_no_camera_message">Skopiuj kod lub link wyświetlony przez `opencode link` na komputerze, a potem wklej go tutaj.</string>
     <string name="settings_pairing_camera_off_title">Dostęp do aparatu wyłączony</string>
-    <string name="settings_pairing_camera_off_message">Zezwól na dostęp do aparatu w ustawieniach, aby zeskanować kod QR, lub wklej link wyświetlony przez `opencode pair`.</string>
+    <string name="settings_pairing_camera_off_message">Zezwól na dostęp do aparatu w Ustawieniach, aby zeskanować kod QR, albo wklej kod lub link wyświetlony przez `opencode link`.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nie ma nic do wklejenia</string>
-    <string name="settings_pairing_nothing_to_paste_message">W schowku nie ma linku parowania. Skopiuj link wyświetlony przez opencode pair i spróbuj ponownie.</string>
+    <string name="settings_pairing_nothing_to_paste_message">W schowku nie ma kodu ani linku parowania. Skopiuj kod lub link wyświetlony przez opencode link i spróbuj ponownie.</string>
     <string name="settings_pairing_point_camera">Skieruj aparat na kod QR</string>
     <string name="settings_pairing_paste_link">Wklej link parowania</string>
-    <string name="settings_pairing_computer_hint">Na komputerze otwórz Ustawienia → Parowanie w OpenCode lub uruchom %1$s w terminalu.</string>
+    <string name="settings_pairing_computer_hint">Na drugim komputerze otwórz Ustawienia › Łączenie → Połącz urządzenie, uruchom %1$s lub wpisz /link w TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnostyka połączenia</string>
     <string name="settings_diagnosis_footer">Sprawdza sieć, DNS i port, z których korzysta %1$s, aby ustalić, co blokuje połączenie.</string>

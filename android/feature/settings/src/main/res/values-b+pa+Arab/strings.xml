@@ -322,14 +322,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">چپکاؤ</string>
     <string name="settings_pairing_no_camera_title">کوئی کیمرہ دستیاب نئیں</string>
-    <string name="settings_pairing_no_camera_message">اپنے کمپیوٹر تے `opencode pair` جو لنک وکھاندا اے، اوہ کاپی کرو تے ایتھے چپکاؤ۔</string>
+    <string name="settings_pairing_no_camera_message">اوہ کوڈ یا لنک کاپی کرو جو `opencode link` تہاڈے کمپیوٹر تے وکھاندا اے، فیر ایتھے چپکاؤ۔</string>
     <string name="settings_pairing_camera_off_title">کیمرے تک رسائی بند اے</string>
-    <string name="settings_pairing_camera_off_message">QR کوڈ اسکین کرن لئی ترتیبات وچ کیمرے دی اجازت دیو، یا `opencode pair` جو لنک وکھاندا اے، اوہ چپکاؤ۔</string>
+    <string name="settings_pairing_camera_off_message">QR کوڈ اسکین کرن لئی ترتیبات وچ کیمرے دی اجازت دیو، یا اوہ کوڈ یا لنک چپکاؤ جو `opencode link` وکھاندا اے۔</string>
     <string name="settings_pairing_nothing_to_paste_title">چپکان لئی کجھ نئیں</string>
-    <string name="settings_pairing_nothing_to_paste_message">تہاڈے کلپ بورڈ وچ کوئی پیئرنگ لنک نئیں اے۔ opencode pair جو لنک وکھاندا اے، اوہ کاپی کرو تے فیر کوشش کرو۔</string>
+    <string name="settings_pairing_nothing_to_paste_message">تہاڈے کلپ بورڈ وچ کوئی پیئرنگ کوڈ یا لنک نئیں اے۔ اوہ کاپی کرو جو opencode link وکھاندا اے، تے فیر کوشش کرو۔</string>
     <string name="settings_pairing_point_camera">اپنا کیمرہ QR کوڈ ول کرو</string>
     <string name="settings_pairing_paste_link">پیئرنگ لنک چپکاؤ</string>
-    <string name="settings_pairing_computer_hint">اپنے کمپیوٹر تے، OpenCode دیاں ترتیبات ← پیئرنگ کھولو، یا ٹرمینل وچ %1$s چلاؤ۔</string>
+    <string name="settings_pairing_computer_hint">دوجے کمپیوٹر تے ترتیبات › لنک → ڈیوائس لنک کرو تے جاؤ، %1$s چلاؤ، یا TUI وچ /link ٹائپ کرو۔</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">کنکشن دی تشخیص</string>
     <string name="settings_diagnosis_footer">ایس %1$s دا نیٹ ورک، DNS، تے پورٹ چیک کردا اے تاں جے پتہ لگے کہ کنکشن نوں کیہ روک رہیا اے۔</string>

@@ -16,6 +16,8 @@ data class ResonanceManualEntry(
     val password: String = "",
     val headers: List<OpenCodeServer.Header> = emptyList(),
     val headerProblem: String? = null,
+    val code: String = "",
+    val usePasswordAuth: Boolean = false,
 )
 
 data class ResonanceScreen(

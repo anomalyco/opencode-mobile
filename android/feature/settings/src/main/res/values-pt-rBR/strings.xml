@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">Colar</string>
     <string name="settings_pairing_no_camera_title">Nenhuma câmera disponível</string>
-    <string name="settings_pairing_no_camera_message">Copie o link que `opencode pair` exibe no computador e cole aqui.</string>
+    <string name="settings_pairing_no_camera_message">Copie o código ou link que `opencode link` exibe no seu computador e cole aqui.</string>
     <string name="settings_pairing_camera_off_title">Acesso à câmera desativado</string>
-    <string name="settings_pairing_camera_off_message">Permita o acesso à câmera nas configurações para digitalizar o código QR ou cole o link que `opencode pair` exibe.</string>
+    <string name="settings_pairing_camera_off_message">Permita o acesso à câmera em Configurações para digitalizar o código QR ou cole o código ou link que `opencode link` exibe.</string>
     <string name="settings_pairing_nothing_to_paste_title">Nada para colar</string>
-    <string name="settings_pairing_nothing_to_paste_message">Não há link de emparelhamento na área de transferência. Copie o link que opencode pair exibe e tente novamente.</string>
+    <string name="settings_pairing_nothing_to_paste_message">Sua área de transferência não tem um código ou link de emparelhamento. Copie o que opencode link exibe e tente novamente.</string>
     <string name="settings_pairing_point_camera">Aponte a câmera para o código QR</string>
     <string name="settings_pairing_paste_link">Colar link de emparelhamento</string>
-    <string name="settings_pairing_computer_hint">No computador, abra Configurações → Emparelhamento no OpenCode ou execute %1$s em um terminal.</string>
+    <string name="settings_pairing_computer_hint">No outro computador, abra Configurações › Vincular → Vincular dispositivo, execute %1$s ou digite /link na TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">Diagnóstico de conexão</string>
     <string name="settings_diagnosis_footer">Verifica a rede, o DNS e a porta deste %1$s para descobrir o que está impedindo a conexão.</string>

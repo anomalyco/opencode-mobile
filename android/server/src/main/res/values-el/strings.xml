@@ -117,8 +117,11 @@
     <string name="server_error_load_server_details">Αδυναμία φόρτωσης στοιχείων διακομιστή</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">Αυτός ο κωδικός ζευγοποίησης έληξε ή έχει ήδη χρησιμοποιηθεί. Οι σύνδεσμοι ζευγοποίησης λειτουργούν μία φορά και λήγουν γρήγορα — οι προεπισκοπήσεις συνδέσμων στα Μηνύματα ή στο Slack μπορεί να τους χρησιμοποιήσουν. Λάβετε νέο κωδικό από τις Ρυθμίσεις › Ζευγοποίηση στο OpenCode Desktop ή εκτελέστε `opencode pair --remote`.</string>
+    <string name="server_error_pairing_expired">Αυτός ο κωδικός ζευγοποίησης έληξε ή έχει ήδη χρησιμοποιηθεί. Οι σύνδεσμοι ζευγοποίησης λειτουργούν μία φορά και λήγουν γρήγορα — οι προεπισκοπήσεις συνδέσμων στα Μηνύματα ή στο Slack μπορεί να τους καταναλώσουν. Πάρτε νέο κωδικό από Ρυθμίσεις › Link στο OpenCode Desktop ή εκτελέστε `opencode link`.</string>
     <string name="server_error_pairing_unsupported">Δεν ήταν δυνατή η ζευγοποίηση επειδή αυτός ο διακομιστής δεν υποστηρίζει συνδέσμους ζευγοποίησης. Ενημερώστε το OpenCode Desktop ή το CLI στον υπολογιστή σας, ή εισαγάγετε τον διακομιστή χειροκίνητα.</string>
+    <string name="server_error_p2p_unavailable">Το OpenCode Link δεν είναι διαθέσιμο σε αυτή τη συσκευή. Αντ’ αυτού, επιλέξτε «Εισαγωγή διεύθυνσης διακομιστή» για να συνδεθείτε.</string>
+    <string name="server_error_p2p_relay_unavailable">Δεν ήταν δυνατή η επικοινωνία με τον αναμεταδότη του OpenCode Link. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</string>
+    <string name="server_error_p2p_pair_failed">Δεν ήταν δυνατή η σύνδεση με αυτόν τον υπολογιστή. Πάρτε νέο κωδικό από Ρυθμίσεις › Link ή εκτελέστε `opencode link` και δοκιμάστε ξανά.</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">Εισαγάγετε έγκυρο URL διακομιστή HTTP ή HTTPS.</string>

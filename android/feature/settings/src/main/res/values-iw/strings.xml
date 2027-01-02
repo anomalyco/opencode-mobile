@@ -326,14 +326,14 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">הדבק</string>
     <string name="settings_pairing_no_camera_title">אין מצלמה זמינה</string>
-    <string name="settings_pairing_no_camera_message">העתק את הקישור שהפקודה `opencode pair` מדפיסה במחשב שלך, ואז הדבק אותו כאן.</string>
+    <string name="settings_pairing_no_camera_message">העתק את הקוד או הקישור שהפקודה `opencode link` מציגה במחשב שלך, ואז הדבק אותו כאן.</string>
     <string name="settings_pairing_camera_off_title">הגישה למצלמה כבויה</string>
-    <string name="settings_pairing_camera_off_message">אפשר גישה למצלמה בהגדרות כדי לסרוק את קוד ה-QR, או הדבק את הקישור שהפקודה `opencode pair` מדפיסה.</string>
+    <string name="settings_pairing_camera_off_message">אפשר גישה למצלמה בהגדרות כדי לסרוק את קוד ה-QR, או הדבק את הקוד או הקישור שהפקודה `opencode link` מציגה.</string>
     <string name="settings_pairing_nothing_to_paste_title">אין מה להדביק</string>
-    <string name="settings_pairing_nothing_to_paste_message">אין קישור צימוד בלוח ההעתקה. העתק את הקישור שהפקודה opencode pair מדפיסה, ואז נסה שוב.</string>
+    <string name="settings_pairing_nothing_to_paste_message">אין בלוח שלך קוד או קישור צימוד. העתק את מה שהפקודה opencode link מציגה, ונסה שוב.</string>
     <string name="settings_pairing_point_camera">כוון את המצלמה אל קוד ה-QR</string>
     <string name="settings_pairing_paste_link">הדבק קישור צימוד</string>
-    <string name="settings_pairing_computer_hint">במחשב שלך, פתח את הגדרות ← צימוד ב-OpenCode, או הרץ %1$s במסוף.</string>
+    <string name="settings_pairing_computer_hint">במחשב השני, פתח את הגדרות › קישור ← קישור מכשיר, הרץ את %1$s, או הקלד ⁦/link⁩ ב-TUI.</string>
     <!-- Connection diagnosis: the error card's checks and Settings › Server's opt-in test. -->
     <string name="settings_diagnosis_header">אבחון חיבור</string>
     <string name="settings_diagnosis_footer">בודק את הרשת, ה-DNS והיציאה של %1$s זה כדי לגלות מה מונע את החיבור.</string>
