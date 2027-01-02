@@ -255,6 +255,7 @@ nonisolated final class HeavySessionBenchmarkTests: XCTestCase {
       "name": .string("kept-name"),
       "exit": .number(0),
       "status": .string("completed"),
+      "background": .bool(true),
       "deep": .object(["l1": .object(["l2": .object(["l3": .object(["l4": .object(["l5": .string("leaf")])])])])]),
     ]
     let boundedMeta = OpenCodeToolBounds.metadata(deepMeta)
@@ -265,6 +266,7 @@ nonisolated final class HeavySessionBenchmarkTests: XCTestCase {
     XCTAssertEqual(boundedMeta["name"], .string("kept-name"))
     XCTAssertEqual(boundedMeta["exit"], .number(0))
     XCTAssertEqual(boundedMeta["status"], .string("completed"))
+    XCTAssertEqual(boundedMeta["background"], .bool(true))
     XCTAssertNotNil(boundedMeta["answers"])
 
     // 4. Entry encoding cache invalidates on field mutation, skips oversized entries via

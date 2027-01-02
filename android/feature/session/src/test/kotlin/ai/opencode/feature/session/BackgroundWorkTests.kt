@@ -77,13 +77,14 @@ private fun runningTool(
     key: String = "msg_a-tool-call_1",
     name: String = "shell",
     status: OpenCodeToolCall.Status = OpenCodeToolCall.Status.Running,
+    metadata: Map<String, OpenCodeJSONValue> = mapOf("shellID" to OpenCodeJSONValue.Str("sh_1")),
     startedAt: Instant? = null,
 ): OpenCodeTranscriptItem = OpenCodeTranscriptItem.Tool(
     id = key,
     call = OpenCodeToolCall(
         callID = "call_1", messageID = "msg_a", name = name, status = status,
         input = OpenCodeJSONValue.Object(mapOf("command" to OpenCodeJSONValue.Str("bun run build --watch"))), output = emptyList(), error = null,
-        metadata = mapOf("shellID" to OpenCodeJSONValue.Str("sh_1")), startedAt = startedAt,
+        metadata = metadata, startedAt = startedAt,
     ),
 )
 
@@ -462,8 +463,43 @@ class BackgroundWorkTests {
         assertTrue(store.state.showsMoveToBackground)
     }
 
+    @Test fun steeringWithBackgroundableExecuteMovesItToBackgroundThenSteersInOrder() = sessionTest { h ->
+        val nonBackgroundable = h.state(
+            cachedItems = listOf(runningTool(name = "execute", metadata = mapOf("background" to OpenCodeJSONValue.Bool(false)))),
+        ).copy(isExternallyActive = true)
+        assertNull(nonBackgroundable.foregroundWork)
+
+        val clock = TestClock()
+        val now = Instant.ofEpochSecond(1_800_000_000)
+        val state = h.state().copy(isExternallyActive = true, draft = "Check the failing snapshot")
+        val calls = LockIsolated(listOf<String>())
+        val store = h.store(state) {
+            this[Clock] = clock
+            this[DateClient] = DateClient.constant(now)
+            this[UuidClient] = UuidClient.incrementing()
+            this[OpenCodeClient] = this[OpenCodeClient].copy(
+                moveToBackground = { _, id -> calls.append("background:$id") },
+                message = { _, _, _ -> throw missing },
+                sendPrompt = { _, id, text, _, _, _, delivery -> calls.append("prompt:$id:${delivery.rawValue}:$text") },
+                runningShells = { _, _ -> emptyList() },
+                runningJobs = { _, _ -> emptyList() },
+                pendingInputs = { _, _ -> emptyList() },
+                waitForIdle = { _, _ -> awaitCancellation() },
+            )
+        }
+        store.exhaustive = false
+        show(listOf(runningTool(name = "execute", metadata = mapOf("background" to OpenCodeJSONValue.Bool(true)))), store)
+        assertEquals("msg_a-tool-call_1", store.state.foregroundWork?.key)
+
+        store.send(Action.SendTapped)
+        assertEquals(setOf("msg_a-tool-call_1"), store.state.movedWorkKeys)
+        store.receive(Action.MoveToBackgroundFinished(session.id, "msg_a-tool-call_1", null, isAutomatic = true))
+        store.receive(Action.PromptAdmitted::class)
+        assertEquals(listOf("background:ses_bg", "prompt:ses_bg:steer:Check the failing snapshot"), calls.value)
+    }
+
     @Test fun steeringWithNonShellToolDoesNotMoveToBackground() {
-        for (name in listOf("read", "subagent", "task")) steeringWithNonShellToolDoesNotMoveToBackground(name)
+        for (name in listOf("read", "subagent", "task", "execute")) steeringWithNonShellToolDoesNotMoveToBackground(name)
     }
 
     private fun steeringWithNonShellToolDoesNotMoveToBackground(name: String) = sessionTest { h ->

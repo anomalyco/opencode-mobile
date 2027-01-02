@@ -1616,6 +1616,7 @@ extra attempts; the identity is observational only (network-resilience.md).
   last page, then `DELETE /api/shell/{id}` (which discards the capture: keep what's
   shown).
 - **Move to Background**: a steering send (or Send Now) while a foreground shell
+  or backgroundable Code Mode `execute` script (`metadata.background == true`)
   runs claims it once (`claimAutoBackground`) and the outbox backgrounds it
   (`POST /api/session/{id}/background`) just before posting the steer. Unused claims
   lapse. Queued sends never move work; moved work isn't moved again; a failed call is

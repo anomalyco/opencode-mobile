@@ -277,12 +277,14 @@ class OpenCodeEventDecodingTests {
                 "sessionID" to OpenCodeJSONValue.Str("ses_keep"),
                 "title" to OpenCodeJSONValue.Str("kept title"),
                 "exit" to OpenCodeJSONValue.Number(0.0),
+                "background" to OpenCodeJSONValue.Bool(true),
                 "deep" to nested(5),
             ),
         )
         assertEquals(OpenCodeJSONValue.Str("ses_keep"), metadata["sessionID"])
         assertEquals(OpenCodeJSONValue.Str("kept title"), metadata["title"])
         assertEquals(OpenCodeJSONValue.Number(0.0), metadata["exit"])
+        assertEquals(OpenCodeJSONValue.Bool(true), metadata["background"])
         assertEquals(3, (metadata["answers"] as OpenCodeJSONValue.Array).values.size)
         assertNull(metadata["a_blob"])
         assertTrue(metadata.values.sumOf { it.compactText.toByteArray().size } < 34_000)

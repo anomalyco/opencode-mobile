@@ -111,7 +111,7 @@ nonisolated enum OpenCodeToolBounds {
   /// Small UI-read keys preserved whole (up to `textLimit`) outside the shared
   /// byte budget so large values such as `answers` or diffs can never starve them.
   private static let essentialIdentityKeys: Set<String> = [
-    "shellID", "sessionID", "jobID", "title", "name", "exit", "status",
+    "shellID", "sessionID", "jobID", "title", "name", "exit", "status", "background",
   ]
 
   static func output(_ texts: [String]) -> [String] {
@@ -475,6 +475,10 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   }
 
   var isShell: Bool { name == "shell" || name == "bash" }
+
+  var isBackgroundable: Bool {
+    isShell || (name == "execute" && metadata["background"] == .bool(true))
+  }
 
   /// The row title shared with the Used N summary, as the desktop app names
   /// tools: "Shell", "Read", "Web fetch". OpenCode's own plugin tools drop

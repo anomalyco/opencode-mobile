@@ -10,12 +10,13 @@ private func runningTool(
   _ key: String = "msg_a-tool-call_1",
   name: String = "shell",
   status: OpenCodeToolCall.Status = .running,
+  metadata: [String: OpenCodeJSONValue] = ["shellID": .string("sh_1")],
   startedAt: Date? = nil
 ) -> OpenCodeTranscriptItem {
   .tool(id: key, call: OpenCodeToolCall(
     callID: "call_1", messageID: "msg_a", name: name, status: status,
     input: .object(["command": .string("bun run build --watch")]), output: [], error: nil,
-    metadata: ["shellID": .string("sh_1")], startedAt: startedAt
+    metadata: metadata, startedAt: startedAt
   ))
 }
 
@@ -236,7 +237,50 @@ struct BackgroundWorkTests {
     await store.skipInFlightEffects()
   }
 
-  @Test(arguments: ["read", "subagent", "task"])
+  @Test func steeringWithBackgroundableExecuteMovesItToBackgroundThenSteersInOrder() async {
+    let clock = TestClock()
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    var nonBackgroundable = SessionFeature.State(
+      server: server, session: session,
+      cachedItems: [runningTool(name: "execute", metadata: ["background": .bool(false)])]
+    )
+    nonBackgroundable.isExternallyActive = true
+    #expect(nonBackgroundable.foregroundWork == nil)
+
+    var state = SessionFeature.State(server: server, session: session, cachedItems: [])
+    state.isExternallyActive = true
+    state.draft = "Check the failing snapshot"
+    let calls = LockIsolated<[String]>([])
+    let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
+      $0.continuousClock = clock
+      $0.date = .constant(now)
+      $0.uuid = .incrementing
+      $0.openCodeClient.moveToBackground = { _, id in
+        calls.withValue { $0.append("background:\(id)") }
+      }
+      $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
+        throw OpenCodeClientError(message: "Missing", statusCode: 404)
+      }
+      $0.openCodeClient.sendPrompt = { _, id, text, _, _, _, delivery in
+        calls.withValue { $0.append("prompt:\(id):\(delivery.rawValue):\(text)") }
+      }
+      $0.openCodeClient.runningShells = { _, _ in [] }
+      $0.openCodeClient.pendingInputs = { _, _ in [] }
+      $0.openCodeClient.waitForIdle = OpenCodeClient.neverIdle
+    }
+    store.exhaustivity = .off(showSkippedAssertions: false)
+    await show([runningTool(name: "execute", metadata: ["background": .bool(true)])], in: store)
+    #expect(store.state.foregroundWork?.key == "msg_a-tool-call_1")
+
+    await store.send(.sendTapped)
+    #expect(store.state.movedWorkKeys == ["msg_a-tool-call_1"])
+    await store.receive(.moveToBackgroundFinished(sessionID: session.id, key: "msg_a-tool-call_1", nil))
+    await store.receive(\.promptAdmitted)
+    #expect(calls.value == ["background:ses_bg", "prompt:ses_bg:steer:Check the failing snapshot"])
+    await store.skipInFlightEffects()
+  }
+
+  @Test(arguments: ["read", "subagent", "task", "execute"])
   func steeringWithNonShellToolDoesNotMoveToBackground(_ name: String) async {
     let clock = TestClock()
     let now = Date(timeIntervalSince1970: 1_800_000_000)

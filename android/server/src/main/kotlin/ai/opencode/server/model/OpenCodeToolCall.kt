@@ -90,6 +90,9 @@ data class OpenCodeToolCall(
 
     val isShell: Boolean get() = name == "shell" || name == "bash"
 
+    val isBackgroundable: Boolean
+        get() = isShell || (name == "execute" && metadata["background"] == OpenCodeJSONValue.Bool(true))
+
     val isEdit: Boolean get() = name == "edit" || name == "write" || name == "patch" || name == "apply_patch"
 
     /** The row title shared with the Used N summary: "Shell", "Read", "Web fetch". */
@@ -236,7 +239,7 @@ object OpenCodeToolBounds {
     private const val TOOL_CALLS = "toolCalls"
 
     /** Small keys the UI reads, kept whole outside the shared budget so a large value can't push them out. */
-    private val ESSENTIAL_KEYS = setOf("shellID", "sessionID", "jobID", "title", "name", "exit", "status")
+    private val ESSENTIAL_KEYS = setOf("shellID", "sessionID", "jobID", "title", "name", "exit", "status", "background")
 
     // A diff or command output can contain multibyte text. Stop at the last complete code point that fits.
     private fun boundedText(text: String, limit: Int): String {
