@@ -102,7 +102,9 @@ extension SessionFeature.State {
   }
 
   mutating func cancelPendingCommandSend() {
-    autocomplete.pendingCommandSend = nil
+    if autocomplete.pendingCommandSend != nil {
+      autocomplete.pendingCommandSend = nil
+    }
   }
 
   /// Carries out a decision that acts on the app itself. Returns nil for a

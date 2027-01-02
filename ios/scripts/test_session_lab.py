@@ -332,7 +332,7 @@ class SessionLabTests(unittest.TestCase):
         time.sleep(1.2)
         messages = self.request(f"/api/session/{lab.ROOT}/message?limit=40")[1]["data"]
         tool = next(m for m in messages if m["id"] == "msg_lab_live_tool")["content"][0]
-        self.assertEqual(tool["name"], "read")
+        self.assertEqual(tool["name"], "screenshot")
         self.assertEqual([part["type"] for part in tool["state"]["content"]], ["text", "file"])
 
     def test_sibling_settlement_returns_text_while_tool_is_still_live(self):
