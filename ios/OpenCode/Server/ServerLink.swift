@@ -185,11 +185,15 @@ nonisolated final class ServerLinkStore: Sendable {
         }
       }
       let details = failures.flatMap(\.connectionFailures)
-      var failure = failures.first(where: { $0.statusCode == 401 }) ?? failures.last
+      var failure = failures.first(where: Self.isAuthRejected) ?? failures.last
         ?? OpenCodeClientError(message: OpenCodeClientError.unreachableMessage)
       failure.connectionFailures = details
       return .failure(failure)
     }
+  }
+
+  private static func isAuthRejected(_ error: OpenCodeClientError) -> Bool {
+    error.statusCode == 401 || error.urlErrorCode == URLError.userAuthenticationRequired.rawValue
   }
 
   private struct Race {
@@ -360,7 +364,15 @@ nonisolated final class ServerLinkStore: Sendable {
     guard server.candidateURLs.count > 1 else { return server }
     let (known, racing) = state.withLock { ($0.active[server.persistenceID] != nil, $0.races[server.persistenceID] != nil) }
     guard racing || !known else { return resolve(server) }
-    return (try? await probe(server)) ?? resolve(server)
+    do {
+      return try await probe(server)
+    } catch {
+      if Self.isAuthRejected(error),
+         let p2pURL = server.candidateURLs.first(where: { OpenCodeServer.parseP2PURL($0) != nil }) {
+        return server.at(url: p2pURL)
+      }
+      return resolve(server)
+    }
   }
 
   func probe(_ server: OpenCodeServer) async throws(OpenCodeClientError) -> OpenCodeServer {
@@ -468,11 +480,14 @@ nonisolated final class ServerLinkStore: Sendable {
     let started = ContinuousClock.now
     let result: Outcome
     if !p2pCandidates.isEmpty, !httpCandidates.isEmpty {
-      // Prefer OpenCode Link when configured; fall back to racing HTTP(S) if P2P fails.
+      // Prefer OpenCode Link when configured; fall back to racing HTTP(S) only on
+      // connectivity failures, never when P2P rejects our credentials (revoked / policy denied).
       let p2pOutcome = await raceCandidates(p2pCandidates, on: server, health: health)
       switch p2pOutcome {
       case .success:
         result = p2pOutcome
+      case let .failure(p2pError) where Self.isAuthRejected(p2pError):
+        result = .failure(p2pError)
       case let .failure(p2pError):
         let httpOutcome = await raceCandidates(httpCandidates, on: server, health: health)
         switch httpOutcome {

@@ -310,4 +310,51 @@ struct OpenCodeLinkTests {
     await store3.finish()
     #expect(!checked.value)
   }
+
+  @Test("ServerLink does not fall back to HTTP when P2P rejects auth, only on connectivity errors")
+  func serverLinkNoHTTPFallbackOnP2PAuthRejection() async throws {
+    let httpURL = "http://192.168.1.20:4096"
+    let p2pURL = "p2p://\(samplePub)"
+    let server = OpenCodeServer(
+      url: httpURL,
+      username: "opencode",
+      password: "secret",
+      p2pServerPub: samplePub,
+      p2pRelays: ["wss://p2p.anoma.ly/ws"]
+    )
+
+    var urlAuthError = OpenCodeClientError(message: OpenCodeClientError.rejectedCredentialsMessage)
+    urlAuthError.urlErrorCode = URLError.userAuthenticationRequired.rawValue
+    let authErrors = [
+      OpenCodeClientError(message: OpenCodeClientError.rejectedCredentialsMessage, statusCode: 401),
+      urlAuthError,
+    ]
+
+    for authError in authErrors {
+      let probed = LockIsolated<[String]>([])
+      let store = ServerLinkStore(health: { candidate throws(OpenCodeClientError) in
+        probed.withValue { $0.append(candidate.url) }
+        if candidate.isP2PURL { throw authError }
+      })
+
+      await #expect(throws: OpenCodeClientError.self) {
+        _ = try await store.probe(server)
+      }
+      #expect(probed.value == [p2pURL])
+
+      let routed = await store.route(server)
+      #expect(routed.url == p2pURL)
+      #expect(!probed.value.contains(httpURL))
+    }
+
+    // Network/timeout errors still fall back to HTTP.
+    let probed = LockIsolated<[String]>([])
+    let store = ServerLinkStore(health: { candidate throws(OpenCodeClientError) in
+      probed.withValue { $0.append(candidate.url) }
+      if candidate.isP2PURL { throw OpenCodeClientError.unreachable(.timedOut) }
+    })
+    let winner = try await store.probe(server)
+    #expect(winner.url == httpURL)
+    #expect(probed.value == [p2pURL, httpURL])
+  }
 }

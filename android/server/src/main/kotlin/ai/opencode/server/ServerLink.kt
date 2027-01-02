@@ -6,7 +6,9 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.diagnostics.DiagnosticsRecorder
 import ai.opencode.core.log.AppLog
 import ai.opencode.server.live.requestHealth
+import ai.opencode.server.p2p.P2pAuthRejectedException
 import ai.opencode.server.p2p.P2pClient
+import ai.opencode.server.p2p.isP2pAuthRejected
 import ai.opencode.server.retry.AppPhase
 import ai.opencode.server.retry.AppPhases
 import ai.opencode.server.retry.NetworkRetry
@@ -309,8 +311,9 @@ class ServerLinkStore(
         if (!racing && known) return resolve(server)
         return try {
             probe(server)
-        } catch (_: OpenCodeClientError) {
-            resolve(server)
+        } catch (error: OpenCodeClientError) {
+            val p2pURL = server.candidateURLs.firstOrNull(OpenCodeServer::isP2PURL)
+            if (isAuthRejected(error) && p2pURL != null) server.at(p2pURL) else resolve(server)
         }
     }
 
@@ -465,6 +468,7 @@ class ServerLinkStore(
             val started = Clock.liveValue.now()
             val priorFailures = mutableListOf<OpenCodeClientError>()
             var p2pWinner: OpenCodeServer? = null
+            var p2pAuthFailure: OpenCodeClientError? = null
             if (p2pCandidates.isNotEmpty() && httpCandidates.isNotEmpty()) {
                 for (url in p2pCandidates) {
                     val candidate = server.at(url)
@@ -474,11 +478,19 @@ class ServerLinkStore(
                         break
                     } catch (error: OpenCodeClientError) {
                         priorFailures += error
+                        if (isAuthRejected(error)) {
+                            p2pAuthFailure = error
+                            break
+                        }
                     }
                 }
             }
             val result: Result<OpenCodeServer> = if (p2pWinner != null) {
                 Result.success(p2pWinner)
+            } else if (p2pAuthFailure != null) {
+                // Never silently fall back to HTTP (saved password or old token) when P2P rejects auth.
+                val details = priorFailures.flatMap { it.connectionFailures }
+                Result.failure(p2pAuthFailure.copy(connectionFailures = details))
             } else {
                 val pool = if (p2pCandidates.isNotEmpty() && httpCandidates.isNotEmpty()) httpCandidates else candidates
                 val first = server.firstAttemptURLs.filter { it in pool }.ifEmpty { pool }
@@ -511,7 +523,7 @@ class ServerLinkStore(
                     val allFailures = priorFailures + failures
                     val details = mutableListOf<ConnectionFailureDetail>()
                     for (failure in allFailures) details += failure.connectionFailures
-                    val failure = allFailures.firstOrNull { it.statusCode == 401 }
+                    val failure = allFailures.firstOrNull(::isAuthRejected)
                         ?: allFailures.lastOrNull()
                         ?: OpenCodeClientError(OpenCodeClientError.UNREACHABLE_MESSAGE)
                     Result.failure(failure.copy(connectionFailures = details))
@@ -527,5 +539,11 @@ class ServerLinkStore(
             }
             return RaceOutcome(result, summary)
         }
+
+        private fun isAuthRejected(error: OpenCodeClientError): Boolean =
+            error.statusCode == 401 ||
+                error.urlErrorCode == UrlErrorCode.USER_AUTHENTICATION_REQUIRED ||
+                error.transportException == P2pAuthRejectedException::class.java.simpleName ||
+                error.isP2pAuthRejected()
     }
 }

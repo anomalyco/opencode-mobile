@@ -348,4 +348,74 @@ class OpenCodeLinkTests {
         assertEquals("dev_99", server.p2pDeviceID)
         assertEquals("studio-box", server.reportedHostname)
     }
+
+    @Test
+    fun serverLinkDoesNotFallBackToHttpWhenP2pRejectsAuth() = runTest {
+        val httpURL = "http://192.168.1.20:4096"
+        val p2pURL = "p2p://$pub"
+        val server = OpenCodeServer(
+            url = httpURL,
+            username = "opencode",
+            password = "secret",
+            p2pServerPub = pub,
+            p2pRelays = listOf("wss://p2p.anoma.ly/ws"),
+        )
+
+        val revokedError = ai.opencode.server.live.transportError(
+            P2pError.Closed(ai.opencode.server.p2p.CloseReason.Revoked, retryable = false).toIOException(),
+            null,
+        )
+        val policyDeniedError = ai.opencode.server.live.transportError(
+            P2pError.Closed(ai.opencode.server.p2p.CloseReason.PolicyDenied, retryable = false).toIOException(),
+            null,
+        )
+        val urlAuthError = OpenCodeClientError(
+            message = "rejected",
+            urlErrorCode = UrlErrorCode.USER_AUTHENTICATION_REQUIRED,
+        )
+        val exceptionNamedError = OpenCodeClientError(
+            message = "rejected",
+            transportException = ai.opencode.server.p2p.P2pAuthRejectedException::class.java.simpleName,
+        )
+
+        withDependenciesSuspending({
+            this[P2pClient] = P2pClient(
+                isAvailable = { true },
+                pair = { _, _, _ -> error("unused") },
+                register = {},
+            )
+        }) {
+            for (authError in listOf(revokedError, policyDeniedError, urlAuthError, exceptionNamedError)) {
+                val probed = mutableListOf<String>()
+                val store = ServerLinkStore(health = { candidate ->
+                    probed += candidate.url
+                    if (candidate.isP2PURL) throw authError
+                })
+                try {
+                    store.probe(server)
+                    fail("Expected auth rejection for $authError")
+                } catch (e: OpenCodeClientError) {
+                    assertEquals(authError.statusCode, e.statusCode)
+                    assertEquals(authError.urlErrorCode, e.urlErrorCode)
+                }
+                assertEquals(listOf(p2pURL), probed)
+
+                val routed = store.route(server)
+                assertEquals(p2pURL, routed.url)
+                assertFalse(httpURL in probed)
+            }
+
+            // Network/timeout errors still fall back to HTTP.
+            val probed = mutableListOf<String>()
+            val store = ServerLinkStore(health = { candidate ->
+                probed += candidate.url
+                if (candidate.isP2PURL) {
+                    throw OpenCodeClientError.unreachable(ai.opencode.server.retry.TransportFailure.TimedOut)
+                }
+            })
+            val winner = store.probe(server)
+            assertEquals(httpURL, winner.url)
+            assertEquals(listOf(p2pURL, httpURL), probed)
+        }
+    }
 }
