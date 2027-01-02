@@ -140,8 +140,9 @@ sealed class P2pError(message: String, cause: Throwable? = null) : Exception(mes
     val allowsHttpFallback: Boolean
         get() = when (this) {
             is LibraryUnavailable, NotFound, is RelayUnavailable -> true
+            is Signal -> code == "rate_limited" || code == "unavailable" || code == "overloaded" || code == "internal_error"
             is AbiMismatch, is InvalidCode, is CodeUnavailable, is PairFailed,
-            is Signal, is ConnectFailed, is Closed, is StreamReset,
+            is ConnectFailed, is Closed, is StreamReset,
             is Timeout, is InvalidArgument, is Io -> false
         }
 

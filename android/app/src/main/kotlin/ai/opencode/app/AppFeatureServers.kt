@@ -64,7 +64,7 @@ internal fun beginNewServer(state: AppFeature.State): AppFeature.State {
         alternateURLs = emptyList(),
         preferredURLs = emptyList(),
         reportedHostname = null,
-        p2pServerPub = null,
+        p2pPeerId = null,
         p2pRelays = emptyList(),
         p2pDeviceID = null,
         directHTTP = false,

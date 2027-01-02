@@ -50,7 +50,7 @@ internal fun maybeUpgradeServerToP2P(server: OpenCodeServer): Effect<AppFeature.
                 .ifEmpty { info.relays }
             val p2pURL = "p2p://$serverPub"
             val probeTarget = server.copy(
-                p2pServerPub = serverPub,
+                p2pPeerId = serverPub,
                 p2pRelays = relays,
                 p2pDeviceID = deviceID,
             ).at(p2pURL)
@@ -93,7 +93,7 @@ internal fun applyP2pUpgrade(
     if (existing.directHTTP) return Reduced(state)
 
     fun OpenCodeServer.upgraded() = copy(
-        p2pServerPub = action.serverPub,
+        p2pPeerId = action.serverPub,
         p2pRelays = action.relays,
         p2pDeviceID = action.deviceID,
     )

@@ -7,6 +7,7 @@ import ai.opencode.feature.system.share.ShareConversation
 import ai.opencode.server.LocalNetworkPermission
 import ai.opencode.server.OpenCodePairingLink
 import ai.opencode.server.TranscriptCachePersistence
+import ai.opencode.server.p2p.P2pClient
 import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.diagnostics.PerfFrameSampler
 import ai.opencode.core.diagnostics.PerfTimeline
@@ -126,6 +127,7 @@ class MainActivity : ComponentActivity(), SessionKeyboardShortcutHost {
                     // Take what the share sheet left.
                     Lifecycle.Event.ON_RESUME -> {
                         SceneWindows.resumed(root)
+                        dependency(P2pClient).refreshNetwork(false)
                         store.send(AppFeature.Action.PendingSharesRequested)
                         registerPermissionRequesters()
                     }

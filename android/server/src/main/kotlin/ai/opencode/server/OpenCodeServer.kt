@@ -54,7 +54,7 @@ data class OpenCodeServer(
      * ([displayName]). Kept apart from [name] so it never passes for one the user chose.
      */
     val reportedHostname: String? = null,
-    val p2pServerPub: String? = null,
+    val p2pPeerId: String? = null,
     val p2pRelays: List<String> = emptyList(),
     val p2pDeviceID: String? = null,
     val directHTTP: Boolean = false,
@@ -77,18 +77,18 @@ data class OpenCodeServer(
     val id: String get() = url
 
     @Transient
-    val normalizedP2PServerPub: String? = p2pServerPub?.trim()?.lowercase()?.takeIf(P2pCrypto::isHex64)
+    val normalizedP2PPeerId: String? = p2pPeerId?.trim()?.lowercase()?.takeIf(P2pCrypto::isHex64)
 
     @Transient
     val isP2PURL: Boolean = parseP2PURL(url) != null
 
     @Transient
-    val p2pURL: String? = if (!directHTTP && normalizedP2PServerPub != null) "p2p://$normalizedP2PServerPub" else null
+    val p2pURL: String? = if (!directHTTP && normalizedP2PPeerId != null) "p2p://$normalizedP2PPeerId" else null
 
     @Transient
-    val hasP2P: Boolean = normalizedP2PServerPub != null || isP2PURL
+    val hasP2P: Boolean = normalizedP2PPeerId != null || isP2PURL
 
-    private val effectiveP2PPub: String? get() = normalizedP2PServerPub ?: parseP2PURL(url)
+    private val effectiveP2PPeerId: String? get() = normalizedP2PPeerId ?: parseP2PURL(url)
 
     /** Every address to try, primary first, deduplicated. */
     @Transient
@@ -110,7 +110,7 @@ data class OpenCodeServer(
             http.size == 1 -> "$username|${http[0]}"
             http.size > 1 -> (listOf(username) + http.sorted()).joinToString("|")
             else -> {
-                val pub = normalizedP2PServerPub ?: parseP2PURL(url)
+                val pub = normalizedP2PPeerId ?: parseP2PURL(url)
                 if (pub != null) "$username|p2p://$pub"
                 else if (raw.size <= 1) "$username|$url"
                 else (listOf(username) + raw.sorted()).joinToString("|")
@@ -120,8 +120,8 @@ data class OpenCodeServer(
 
     /** The same server under a changed address set or username still replaces its old entry. */
     fun supersedes(saved: OpenCodeServer): Boolean {
-        val pub = effectiveP2PPub
-        if (pub != null && pub == saved.effectiveP2PPub) return true
+        val pub = effectiveP2PPeerId
+        if (pub != null && pub == saved.effectiveP2PPeerId) return true
         return saved.persistenceID == persistenceID || saved.url == url || ServerAddress.of(saved.url) == ServerAddress.of(url)
     }
 
@@ -227,7 +227,7 @@ data class OpenCodeServer(
 
     /** Whether [url] shares scheme, host, and effective port with any of this server's addresses. */
     fun matchesOrigin(url: String): Boolean {
-        val pub = effectiveP2PPub
+        val pub = effectiveP2PPeerId
         if (pub != null) {
             val targetPub = parseP2PURL(url) ?: UrlParts.parse(url)?.host?.let(::parseP2pVirtualHost)
             if (targetPub != null && targetPub == pub) return true
@@ -266,15 +266,18 @@ data class OpenCodeServer(
         // A freshly reported hostname replaces an older one.
         val base = keepingSpellings(old)
         val oldHttp = old.candidateURLs.filter(::isHTTPURL)
-        val keepHttpFallback = !directHTTP && isP2POnly && effectiveP2PPub != null &&
-            effectiveP2PPub == old.effectiveP2PPub && oldHttp.isNotEmpty()
+        val sameP2pPeer = !directHTTP && hasP2P && effectiveP2PPeerId != null &&
+            effectiveP2PPeerId == old.effectiveP2PPeerId
+        val keepHttpFallback = sameP2pPeer && isP2POnly && oldHttp.isNotEmpty()
+        // Re-pairing over HTTP must not inherit an old or revoked P2P identity;
+        // silent `self/key` upgrade will cleanly re-enroll if supported.
         return base.copy(
             name = old.name ?: name,
             headers = headers.ifEmpty { old.headers },
             reportedHostname = reportedHostname ?: old.reportedHostname,
-            p2pServerPub = if (!directHTTP) (p2pServerPub ?: old.p2pServerPub) else p2pServerPub,
-            p2pRelays = if (!directHTTP) p2pRelays.ifEmpty { old.p2pRelays } else p2pRelays,
-            p2pDeviceID = if (!directHTTP) (p2pDeviceID ?: old.p2pDeviceID) else p2pDeviceID,
+            p2pPeerId = if (hasP2P) p2pPeerId else null,
+            p2pRelays = if (hasP2P) (if (sameP2pPeer) p2pRelays.ifEmpty { old.p2pRelays } else p2pRelays) else emptyList(),
+            p2pDeviceID = if (hasP2P) p2pDeviceID else null,
             alternateURLs = if (keepHttpFallback) oldHttp else base.alternateURLs,
             password = if (keepHttpFallback && password.isEmpty()) old.password else password,
         )
@@ -362,15 +365,15 @@ data class OpenCodeServer(
         return authorize(Request.Builder().url(url)).build()
     }
 
-    /** `GET /api/experimental/machine/file/read?path=<machine path>`, authenticated; honours `Range`. */
+    /** `GET /api/experimental/device/file/read?path=<machine path>`, authenticated; honours `Range`. */
     fun machineFileReadRequest(path: MachinePath): Request? {
-        val url = endpoint("/api/experimental/machine/file/read", listOf("path" to path.queryValue)) ?: return null
+        val url = endpoint("/api/experimental/device/file/read", listOf("path" to path.queryValue)) ?: return null
         return authorize(Request.Builder().url(url)).build()
     }
 
-    /** `GET /api/experimental/machine/file/list?path=<machine path>`, authenticated: `{data: [{path, type}]}` with full machine paths. */
+    /** `GET /api/experimental/device/file/list?path=<machine path>`, authenticated: `{data: [{path, type}]}` with full machine paths. */
     fun machineFileListRequest(path: MachinePath): Request? {
-        val url = endpoint("/api/experimental/machine/file/list", listOf("path" to path.queryValue)) ?: return null
+        val url = endpoint("/api/experimental/device/file/list", listOf("path" to path.queryValue)) ?: return null
         return authorize(Request.Builder().url(url)).build()
     }
 

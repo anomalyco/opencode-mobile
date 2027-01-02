@@ -142,7 +142,7 @@ nonisolated extension OpenCodeClient {
           password: "",
           name: link.name,
           reportedHostname: enrolled.serverName,
-          p2pServerPub: enrolled.serverPeerIDHex,
+          p2pPeerID: enrolled.serverPeerIDHex,
           p2pRelays: enrolled.relayURLs,
           p2pDeviceID: enrolled.deviceID
         )

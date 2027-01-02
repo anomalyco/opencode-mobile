@@ -187,7 +187,7 @@ nonisolated struct OpenCodeClient: Sendable {
   /// Files matching `query` in `directory` (`GET /api/fs/find`).
   var findFiles: @Sendable (_ server: OpenCodeServer, _ directory: String, _ query: String, _ limit: Int) async throws(OpenCodeClientError) -> [OpenCodeAutocompleteFile] = { _, _, _, _ in [] }
   /// The entries of a folder on a paired machine, folders first; `path` is
-  /// a machine path (`GET /api/experimental/machine/file/list`).
+  /// a machine path (`GET /api/experimental/device/file/list`).
   var listMachineFiles: @Sendable (_ server: OpenCodeServer, _ path: String) async throws(OpenCodeClientError) -> [OpenCodeMachineFile] = { _, _ in [] }
   /// Root, unarchived sessions to @-mention, newest first (`GET /api/session`).
   var mentionSessions: @Sendable (_ server: OpenCodeServer, _ search: String, _ limit: Int) async throws(OpenCodeClientError) -> [OpenCodeSession] = { _, _, _ in [] }

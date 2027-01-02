@@ -71,14 +71,15 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   var normalizedForRedemption: Self {
     let origins = redeemOrigins
     guard let first = origins.first else {
-      return Self(origin: "", code: code, alternateOrigins: [], name: name, directHTTP: directHTTP)
+      return Self(origin: "", code: code, alternateOrigins: [], name: name, directHTTP: directHTTP, relays: relays)
     }
     return Self(
       origin: first,
       code: code,
       alternateOrigins: Array(origins.dropFirst()),
       name: name,
-      directHTTP: directHTTP
+      directHTTP: directHTTP,
+      relays: relays
     )
   }
 

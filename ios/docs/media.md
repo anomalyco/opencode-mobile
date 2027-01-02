@@ -34,10 +34,10 @@ native renderers supply content, not another viewer or set of actions.
   `wrk_01JQ7:/workspace/a.txt`; `MachinePath` mirrors opencode's `parseMachinePath`,
   pinned by its shared cases in `OpenCodeTests/machine-paths.json`) name files on
   computers and workspaces paired with the server. They read through
-  `GET /api/experimental/machine/file/read` (ranges and validators like `/api/fs/read`),
+  `GET /api/experimental/device/file/read` (ranges and validators like `/api/fs/read`),
   start no location, so they load like project files, and Session Media checks them
   against their folder's
-  `GET /api/experimental/machine/file/list`. A document opened from a machine resolves
+  `GET /api/experimental/device/file/list`. A document opened from a machine resolves
   its relative links on that machine.
 - Video and audio stream (`StreamingFileLoader`) only when a range probe answers 206;
   otherwise download with progress through the shared rotating media pool

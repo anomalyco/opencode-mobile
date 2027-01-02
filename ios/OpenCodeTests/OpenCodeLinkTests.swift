@@ -60,6 +60,12 @@ struct OpenCodeLinkTests {
       {"code":"\#(sampleToken)","relays":["wss://r1.example/ws","ws://127.0.0.1:8080/ws","wss://r1.example/ws","","https://bad.example/ws","wss://user:pass@bad.example/ws","wss://@bad.example/ws","wss://bad.example/ws#frag","wss://bad.example/a b"," wss://bad.example/ws","wss://bad.example:0/ws","wss://"]}
       """#)
     #expect(withRelays?.relays == ["wss://r1.example/ws", "ws://127.0.0.1:8080/ws"])
+    #expect(withRelays?.normalizedForRedemption.relays == ["wss://r1.example/ws", "ws://127.0.0.1:8080/ws"])
+    let withURLsAndRelays = OpenCodePairingLink.decode(#"""
+      {"code":"\#(sampleToken)","urls":["http://127.0.0.1:4096","http://192.168.1.5:4096"],"relays":["wss://r1.example/ws"]}
+      """#)
+    #expect(withURLsAndRelays?.normalizedForRedemption.origin == "http://192.168.1.5:4096")
+    #expect(withURLsAndRelays?.normalizedForRedemption.relays == ["wss://r1.example/ws"])
     let many = (1...20).map { #""wss://r\#($0).example/ws""# }.joined(separator: ",")
     let capped = OpenCodePairingLink.decode(#"{"code":"\#(sampleToken)","relays":[\#(many)]}"#)
     #expect(capped?.relays.count == 16)
@@ -89,11 +95,11 @@ struct OpenCodeLinkTests {
       name: "Home Box"
     )
     var upgraded = original
-    upgraded.p2pServerPub = samplePub.uppercased()
+    upgraded.p2pPeerID = samplePub.uppercased()
     upgraded.p2pRelays = ["wss://p2p.anoma.ly/ws"]
     upgraded.p2pDeviceID = "dev_1"
 
-    #expect(upgraded.p2pServerPub == samplePub)
+    #expect(upgraded.p2pPeerID == samplePub)
     #expect(upgraded.persistenceID == original.persistenceID)
     #expect(upgraded.p2pURL == "p2p://\(samplePub)")
     #expect(upgraded.candidateURLs.first == "p2p://\(samplePub)")
@@ -124,7 +130,7 @@ struct OpenCodeLinkTests {
     #expect(httpReq.value(forHTTPHeaderField: "Authorization") != nil)
 
     // P2P-only server never shows raw 64-hex as displayName or host.
-    let p2pOnly = OpenCodeServer(url: "p2p://\(samplePub)", username: "opencode", password: "", p2pServerPub: samplePub)
+    let p2pOnly = OpenCodeServer(url: "p2p://\(samplePub)", username: "opencode", password: "", p2pPeerID: samplePub)
     #expect(p2pOnly.isP2POnly)
     #expect(p2pOnly.persistenceID == "opencode|p2p://\(samplePub)")
     #expect(p2pOnly.displayName == "OpenCode Server")
@@ -135,7 +141,7 @@ struct OpenCodeLinkTests {
     // Backwards-compatible decoding without P2P keys.
     let legacyJSON = Data(#"{"url":"http://10.0.0.5:4096","username":"opencode","password":"ocdev_abc"}"#.utf8)
     let decoded = try JSONDecoder().decode(OpenCodeServer.self, from: legacyJSON)
-    #expect(decoded.p2pServerPub == nil)
+    #expect(decoded.p2pPeerID == nil)
     #expect(decoded.p2pRelays.isEmpty)
     #expect(decoded.directHTTP == false)
     #expect(decoded.usesPairingToken)
@@ -145,6 +151,7 @@ struct OpenCodeLinkTests {
   func fallbackMatrix() {
     #expect(P2pError.notFound.allowsHTTPFallback)
     #expect(P2pError.relayUnavailable("offline").allowsHTTPFallback)
+    #expect(P2pError.signal(code: "rate_limited", message: "slow down").allowsHTTPFallback)
     #expect(!P2pError.codeUnavailable(.used).allowsHTTPFallback)
     #expect(!P2pError.codeUnavailable(.closed).allowsHTTPFallback)
     #expect(!P2pError.signal(code: "invalid_signature", message: "").allowsHTTPFallback)
@@ -162,6 +169,30 @@ struct OpenCodeLinkTests {
 
     let missing = OpenCodeClient.p2pPairingError(.notFound)
     #expect(missing.statusCode == 401)
+  }
+
+  @Test("Re-pairing over HTTP clears old P2P identity")
+  func repairingOverHTTPClearsOldP2PIdentity() {
+    let upgraded = OpenCodeServer(
+      url: "http://192.168.1.20:4096",
+      username: "opencode",
+      password: "old_secret",
+      name: "Home Box",
+      p2pPeerID: samplePub,
+      p2pRelays: ["wss://old.example/ws"],
+      p2pDeviceID: "dev_revoked"
+    )
+    let repaired = OpenCodeServer(
+      url: "http://192.168.1.20:4096",
+      username: "opencode",
+      password: "ocdev_new_token"
+    ).keepingLocalSettings(of: [upgraded])
+    #expect(repaired.persistenceID == upgraded.persistenceID)
+    #expect(repaired.name == "Home Box")
+    #expect(repaired.password == "ocdev_new_token")
+    #expect(repaired.p2pPeerID == nil)
+    #expect(repaired.p2pRelays.isEmpty)
+    #expect(repaired.p2pDeviceID == nil)
   }
 
   @Test("ServerInfoPayload reads experimental.devices and ignores legacy fields")
@@ -234,13 +265,13 @@ struct OpenCodeLinkTests {
 
     #expect(sentKey.value == clientPub)
     #expect(sentPlatform.value == "ios")
-    #expect(store.state.savedServer?.p2pServerPub == peerID)
+    #expect(store.state.savedServer?.p2pPeerID == peerID)
     #expect(store.state.savedServer?.p2pRelays == ["wss://p2p.anoma.ly/ws"])
     #expect(store.state.savedServer?.p2pDeviceID == "dev_99")
     #expect(store.state.savedServer?.url == server.url)
     #expect(store.state.savedServer?.password == "secret")
     #expect(store.state.savedServer?.persistenceID == server.persistenceID)
-    #expect(store.state.home?.server.p2pServerPub == peerID)
+    #expect(store.state.home?.server.p2pPeerID == peerID)
     #expect(adopted.value?.url == "p2p://\(peerID)")
     #expect(adopted.value?.persistenceID == server.persistenceID)
   }
@@ -276,7 +307,7 @@ struct OpenCodeLinkTests {
     await store.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
     await store.finish()
     #expect(failures.value == 1)
-    #expect(store.state.savedServer?.p2pServerPub == nil)
+    #expect(store.state.savedServer?.p2pPeerID == nil)
 
     // Server error (e.g. 404/409) records backoff failure without persisting.
     let failures2 = LockIsolated<Int>(0)
@@ -298,7 +329,7 @@ struct OpenCodeLinkTests {
     await store2.send(.homeResponse(attemptID: 1, .success(.init(projects: [], sessions: [], activeSessionIDs: []))))
     await store2.finish()
     #expect(failures2.value == 1)
-    #expect(store2.state.savedServer?.p2pServerPub == nil)
+    #expect(store2.state.savedServer?.p2pPeerID == nil)
 
     // Direct HTTP server never attempts upgrade.
     var direct = server
@@ -333,7 +364,7 @@ struct OpenCodeLinkTests {
       url: httpURL,
       username: "opencode",
       password: "secret",
-      p2pServerPub: samplePub,
+      p2pPeerID: samplePub,
       p2pRelays: ["wss://p2p.anoma.ly/ws"]
     )
 

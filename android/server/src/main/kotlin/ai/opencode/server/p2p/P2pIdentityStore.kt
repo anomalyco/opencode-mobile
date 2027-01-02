@@ -3,10 +3,13 @@ package ai.opencode.server.p2p
 import ai.opencode.core.dependencies.AppContext
 import ai.opencode.core.dependencies.dependency
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import java.io.File
 import java.io.IOException
 import java.security.KeyStore
+import java.security.UnrecoverableKeyException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -32,11 +35,35 @@ class P2pIdentityStore private constructor(
                     cached?.let { return@P2pIdentityStore it }
                     val dir = dependency(AppContext).applicationContext.noBackupFilesDir
                     val file = File(dir, FILE_NAME)
-                    val seed = if (file.exists()) {
-                        unseal(file.readBytes())
+                    val existing = if (file.exists()) {
+                        try {
+                            unseal(file.readBytes())
+                        } catch (e: Exception) {
+                            when (e) {
+                                is AEADBadTagException,
+                                is KeyPermanentlyInvalidatedException,
+                                is UnrecoverableKeyException,
+                                -> {
+                                    if (e is KeyPermanentlyInvalidatedException || e is UnrecoverableKeyException) {
+                                        deleteSecretKey()
+                                    }
+                                    file.delete()
+                                    null
+                                }
+                                else -> throw e
+                            }
+                        }
                     } else {
+                        null
+                    }
+                    val seed = existing ?: run {
                         val fresh = P2pCrypto.randomBytes(32)
-                        val sealed = seal(fresh)
+                        val sealed = try {
+                            seal(fresh)
+                        } catch (_: KeyPermanentlyInvalidatedException) {
+                            deleteSecretKey()
+                            seal(fresh)
+                        }
                         dir.mkdirs()
                         val tmp = File(dir, "$FILE_NAME.tmp")
                         tmp.writeBytes(sealed)
@@ -60,6 +87,13 @@ class P2pIdentityStore private constructor(
                 synchronized(lock) {
                     seed ?: P2pCrypto.randomBytes(32).also { seed = it }
                 }
+            }
+        }
+
+        private fun deleteSecretKey() {
+            runCatching {
+                val store = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
+                if (store.containsAlias(KEY_ALIAS)) store.deleteEntry(KEY_ALIAS)
             }
         }
 

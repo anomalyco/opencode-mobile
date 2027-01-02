@@ -88,7 +88,7 @@ extension AppFeature {
         url: "p2p://\(serverPub)",
         username: server.username,
         password: "",
-        p2pServerPub: serverPub,
+        p2pPeerID: serverPub,
         p2pRelays: relays,
         p2pDeviceID: deviceID
       )
@@ -126,7 +126,7 @@ extension AppFeature {
     if state.savedServers.contains(where: { $0.persistenceID == persistenceID && !$0.directHTTP }) {
       state.$savedServers.withLock { servers in
         for index in servers.indices where servers[index].persistenceID == persistenceID && !servers[index].directHTTP {
-          servers[index].p2pServerPub = normalizedPub
+          servers[index].p2pPeerID = normalizedPub
           servers[index].p2pRelays = relays
           servers[index].p2pDeviceID = deviceID
           if upgraded == nil { upgraded = servers[index] }
@@ -136,7 +136,7 @@ extension AppFeature {
 
     if let current = state.savedServer, current.persistenceID == persistenceID, !current.directHTTP {
       state.$savedServer.withLock { saved in
-        saved?.p2pServerPub = normalizedPub
+        saved?.p2pPeerID = normalizedPub
         saved?.p2pRelays = relays
         saved?.p2pDeviceID = deviceID
         if upgraded == nil { upgraded = saved }
@@ -147,7 +147,7 @@ extension AppFeature {
     p2pClient.register(upgraded)
 
     if let homeServer = state.home?.server, homeServer.persistenceID == persistenceID, !homeServer.directHTTP {
-      state.home?.server.p2pServerPub = normalizedPub
+      state.home?.server.p2pPeerID = normalizedPub
       state.home?.server.p2pRelays = relays
       state.home?.server.p2pDeviceID = deviceID
     }

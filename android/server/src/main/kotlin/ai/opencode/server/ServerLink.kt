@@ -6,7 +6,6 @@ import ai.opencode.core.dependencies.dependency
 import ai.opencode.core.diagnostics.DiagnosticsRecorder
 import ai.opencode.core.log.AppLog
 import ai.opencode.server.live.requestHealth
-import ai.opencode.server.p2p.P2pAuthRejectedException
 import ai.opencode.server.p2p.P2pClient
 import ai.opencode.server.p2p.isP2pAuthRejected
 import ai.opencode.server.retry.AppPhase
@@ -543,7 +542,6 @@ class ServerLinkStore(
         private fun isAuthRejected(error: OpenCodeClientError): Boolean =
             error.statusCode == 401 ||
                 error.urlErrorCode == UrlErrorCode.USER_AUTHENTICATION_REQUIRED ||
-                error.transportException == P2pAuthRejectedException::class.java.simpleName ||
                 error.isP2pAuthRejected()
     }
 }

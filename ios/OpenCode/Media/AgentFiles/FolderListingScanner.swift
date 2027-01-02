@@ -189,7 +189,7 @@ actor FolderListingScanner {
   // MARK: The request
 
   static func request(_ folder: Folder, server: OpenCodeServer) -> URLRequest? {
-    let path = folder.isOnMachine ? "/api/experimental/machine/file/list" : "/api/fs/list"
+    let path = folder.isOnMachine ? "/api/experimental/device/file/list" : "/api/fs/list"
     guard let url = server.endpoint(path: path, query: [URLQueryItem(name: "path", value: folder.path)]) else { return nil }
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
     request.setValue("application/json", forHTTPHeaderField: "Accept")

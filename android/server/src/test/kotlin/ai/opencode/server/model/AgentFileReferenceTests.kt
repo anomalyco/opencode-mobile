@@ -305,10 +305,10 @@ class AgentFileReferenceTests {
         val server = OpenCodeServer(url = "https://box.ts.net:4096", username = "opencode", password = "pw")
         val file = requireNotNull(MachinePath.parse("""win:C:\Users\x\my clip.mp4"""))
         val read = requireNotNull(server.machineFileReadRequest(file))
-        assertEquals("https://box.ts.net:4096/api/experimental/machine/file/read?path=win:C:/Users/x/my%20clip.mp4", read.url.toString())
+        assertEquals("https://box.ts.net:4096/api/experimental/device/file/read?path=win:C:/Users/x/my%20clip.mp4", read.url.toString())
         assertEquals(server.basicAuthorization, read.header("Authorization"))
         val list = requireNotNull(server.machineFileListRequest(MachinePath("lnx", "/home/kmdr/out")))
-        assertEquals("https://box.ts.net:4096/api/experimental/machine/file/list?path=lnx:/home/kmdr/out", list.url.toString())
+        assertEquals("https://box.ts.net:4096/api/experimental/device/file/list?path=lnx:/home/kmdr/out", list.url.toString())
         assertEquals(server.basicAuthorization, list.header("Authorization"))
         assertEquals(read.url, server.imageRequest("""win:C:\Users\x\my clip.mp4""", directory = null)?.url)
     }

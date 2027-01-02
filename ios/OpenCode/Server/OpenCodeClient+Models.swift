@@ -68,7 +68,7 @@ nonisolated struct OpenCodeDirectoryListing: Equatable, Sendable {
 }
 
 /// One entry in a folder on a paired machine, as a full machine path
-/// (`GET /api/experimental/machine/file/list`).
+/// (`GET /api/experimental/device/file/list`).
 nonisolated struct OpenCodeMachineFile: Equatable, Sendable {
   var path: String
   var isDirectory: Bool

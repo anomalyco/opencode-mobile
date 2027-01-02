@@ -208,11 +208,11 @@ class HomeConnectionFeature : Reducer<HomeConnectionFeature.State, HomeConnectio
             // The stream started before any rename or silent P2P upgrade since; the copy on screen wins.
             val keepP2p = action.server.persistenceID == state.server.persistenceID &&
                 !state.server.directHTTP &&
-                action.server.p2pServerPub == null &&
-                state.server.p2pServerPub != null
+                action.server.p2pPeerId == null &&
+                state.server.p2pPeerId != null
             val server = action.server.copy(
                 name = state.server.name,
-                p2pServerPub = if (keepP2p) state.server.p2pServerPub else action.server.p2pServerPub,
+                p2pPeerId = if (keepP2p) state.server.p2pPeerId else action.server.p2pPeerId,
                 p2pRelays = if (keepP2p) state.server.p2pRelays else action.server.p2pRelays,
                 p2pDeviceID = if (keepP2p) state.server.p2pDeviceID else action.server.p2pDeviceID,
             )

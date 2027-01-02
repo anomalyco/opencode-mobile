@@ -145,9 +145,9 @@ struct HomeConnectionFeature {
         server.reportedHostname = server.reportedHostname ?? state.server.reportedHostname
         if server.persistenceID == state.server.persistenceID,
            !state.server.directHTTP,
-           server.p2pServerPub == nil,
-           let pub = state.server.p2pServerPub {
-          server.p2pServerPub = pub
+           server.p2pPeerID == nil,
+           let pub = state.server.p2pPeerID {
+          server.p2pPeerID = pub
           server.p2pRelays = state.server.p2pRelays
           server.p2pDeviceID = state.server.p2pDeviceID
         }

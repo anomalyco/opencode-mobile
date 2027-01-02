@@ -295,7 +295,8 @@ public final class P2pEndpoint: @unchecked Sendable {
         let stopped = AtomicFlag(false)
         let unusable = AtomicFlag(false)
         let boot = OneShot<Result<(publicKey: [UInt8], peerID: [UInt8]), P2pError>>()
-        let effectiveStun = stunAddr ?? (relays.isEmpty ? nil : P2pConstants.defaultStunAddr)
+        let usesDefaultRelay = relays.contains { $0.trimmingCharacters(in: .whitespacesAndNewlines) == P2pConstants.defaultRelayURL }
+        let effectiveStun = stunAddr ?? (usesDefaultRelay ? P2pConstants.defaultStunAddr : nil)
         let seedCopy = clientSeed
 
         let thread = Thread {
@@ -508,23 +509,26 @@ private func runDriver(
         boot.send(.failure(.libraryUnavailable("blood_p2p_thread_enter failed")))
         return
     }
-    let udp4: (fd: Int32, port: UInt16)
+    var udp4: (fd: Int32, port: UInt16)?
+    var udp4Error: P2pError?
     do {
         udp4 = try bindUdp4()
     } catch let err as P2pError {
-        boot.send(.failure(err))
-        return
+        udp4Error = err
     } catch {
-        boot.send(.failure(.connectFailed(error.localizedDescription)))
-        return
+        udp4Error = .connectFailed(error.localizedDescription)
     }
     let udp6 = bindUdp6()
+    if udp4 == nil, udp6 == nil, relays.isEmpty {
+        boot.send(.failure(udp4Error ?? .connectFailed("failed to bind UDP socket")))
+        return
+    }
 
     var randSeed: [UInt8]
     do {
         randSeed = try P2pCrypto.randomBytes(count: 32)
     } catch {
-        Darwin.close(udp4.fd)
+        if let udp4 { Darwin.close(udp4.fd) }
         if let udp6 { Darwin.close(udp6.fd) }
         boot.send(.failure(.connectFailed("failed to obtain OS entropy")))
         return
@@ -540,7 +544,7 @@ private func runDriver(
     )
     P2pCrypto.wipeBytes(&randSeed)
     guard ep != 0 else {
-        Darwin.close(udp4.fd)
+        if let udp4 { Darwin.close(udp4.fd) }
         if let udp6 { Darwin.close(udp6.fd) }
         boot.send(.failure(.connectFailed("bp_ep_new failed")))
         return
@@ -549,7 +553,7 @@ private func runDriver(
     var idBuf = [UInt8](repeating: 0, count: P2pFFI.identityLen)
     guard P2pFFI.epIdentity(ep, out: &idBuf) == Int32(P2pFFI.identityLen) else {
         P2pFFI.epFree(ep)
-        Darwin.close(udp4.fd)
+        if let udp4 { Darwin.close(udp4.fd) }
         if let udp6 { Darwin.close(udp6.fd) }
         boot.send(.failure(.connectFailed("bp_ep_identity failed")))
         return
@@ -557,8 +561,8 @@ private func runDriver(
 
     let driver = EndpointDriver(
         ep: ep,
-        udp4FD: udp4.fd,
-        udp4Port: udp4.port,
+        udp4FD: udp4?.fd ?? -1,
+        udp4Port: udp4?.port ?? 0,
         udp6FD: udp6?.fd ?? -1,
         udp6Port: udp6?.port ?? 0,
         stunHostPort: stunAddr,
@@ -638,7 +642,7 @@ private final class EndpointDriver {
             }
             if shouldStop { break }
 
-            readUdp4()
+            if udp4FD >= 0 { readUdp4() }
             if udp6FD >= 0 { readUdp6() }
 
             let nowNs = P2pFFI.nowMonoNs()
@@ -684,7 +688,7 @@ private final class EndpointDriver {
         conns.removeAll()
 
         P2pFFI.epFree(ep)
-        Darwin.close(udp4FD)
+        if udp4FD >= 0 { Darwin.close(udp4FD) }
         if udp6FD >= 0 { Darwin.close(udp6FD) }
         for done in shutdownDone { done.send(()) }
         shutdownDone.removeAll()
@@ -692,7 +696,7 @@ private final class EndpointDriver {
 
     private func pushLocalAddrs(nowNs: UInt64) {
         var addrs = [P2pSocketAddr]()
-        if udp4Port > 0 {
+        if udp4FD >= 0, udp4Port > 0 {
             for ip in discoverLocalV4() { addrs.append(.v4(ip: ip, port: udp4Port)) }
         }
         if udp6FD >= 0, udp6Port > 0 {
@@ -999,7 +1003,7 @@ private final class EndpointDriver {
             task.cancel(with: closeCode, reason: nil)
         case let .udpSend(to, _, bytes):
             switch to {
-            case let .v4(ip, port): sendUdpV4(fd: udp4FD, ip: ip, port: port, data: bytes)
+            case let .v4(ip, port): if udp4FD >= 0 { sendUdpV4(fd: udp4FD, ip: ip, port: port, data: bytes) }
             case let .v6(ip, port): if udp6FD >= 0 { sendUdpV6(fd: udp6FD, ip: ip, port: port, data: bytes) }
             }
         case let .nextWake(deadlineNs):
@@ -1119,8 +1123,10 @@ private final class EndpointDriver {
     private func waitForIO() {
         var fds = [
             pollfd(fd: queue.wakeReadFD, events: Int16(POLLIN), revents: 0),
-            pollfd(fd: udp4FD, events: Int16(POLLIN), revents: 0),
         ]
+        if udp4FD >= 0 {
+            fds.append(pollfd(fd: udp4FD, events: Int16(POLLIN), revents: 0))
+        }
         if udp6FD >= 0 {
             fds.append(pollfd(fd: udp6FD, events: Int16(POLLIN), revents: 0))
         }
@@ -1275,29 +1281,24 @@ private func resolveStunV4(_ addr: String) -> (ip: [UInt8], port: UInt16)? {
 
 private func discoverLocalV4() -> [[UInt8]] {
     var out = [[UInt8]]()
-    for probe in ["1.1.1.1", "10.255.255.254", "192.168.0.1"] {
-        let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
-        guard fd >= 0 else { continue }
-        defer { Darwin.close(fd) }
-        var dst = sockaddr_in()
-        dst.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-        dst.sin_family = sa_family_t(AF_INET)
-        dst.sin_port = UInt16(80).bigEndian
-        guard probe.withCString({ inet_pton(AF_INET, $0, &dst.sin_addr) }) == 1 else { continue }
-        let ok = withUnsafePointer(to: &dst) { ptr in
-            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+    var list: UnsafeMutablePointer<ifaddrs>?
+    if getifaddrs(&list) == 0, let first = list {
+        defer { freeifaddrs(first) }
+        var cur: UnsafeMutablePointer<ifaddrs>? = first
+        while let node = cur {
+            let ifa = node.pointee
+            cur = ifa.ifa_next
+            guard (ifa.ifa_flags & UInt32(IFF_UP)) != 0,
+                  let addr = ifa.ifa_addr,
+                  addr.pointee.sa_family == sa_family_t(AF_INET)
+            else { continue }
+            let sin = addr.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { $0.pointee }
+            var raw = sin.sin_addr.s_addr
+            let ip = withUnsafeBytes(of: &raw) { Array($0) }
+            if ip.count == 4, ip != [0, 0, 0, 0], ip[0] != 127, !out.contains(ip) {
+                out.append(ip)
             }
         }
-        guard ok == 0 else { continue }
-        var local = sockaddr_in()
-        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
-        guard withUnsafeMutablePointer(to: &local, { ptr in
-            ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
-        }) == 0 else { continue }
-        var raw = local.sin_addr.s_addr
-        let ip = withUnsafeBytes(of: &raw) { Array($0) }
-        if ip != [0, 0, 0, 0] && !out.contains(ip) { out.append(ip) }
     }
     let loopback: [UInt8] = [127, 0, 0, 1]
     if !out.contains(loopback) { out.append(loopback) }
@@ -1306,35 +1307,28 @@ private func discoverLocalV4() -> [[UInt8]] {
 
 private func discoverLocalV6() -> [[UInt8]] {
     var out = [[UInt8]]()
-    let fd = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP)
-    if fd >= 0 {
-        defer { Darwin.close(fd) }
-        var dst = sockaddr_in6()
-        dst.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
-        dst.sin6_family = sa_family_t(AF_INET6)
-        dst.sin6_port = UInt16(80).bigEndian
-        if "2606:4700:4700::1111".withCString({ inet_pton(AF_INET6, $0, &dst.sin6_addr) }) == 1 {
-            let ok = withUnsafePointer(to: &dst) { ptr in
-                ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                    Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in6>.size))
-                }
-            }
-            if ok == 0 {
-                var local = sockaddr_in6()
-                var len = socklen_t(MemoryLayout<sockaddr_in6>.size)
-                if withUnsafeMutablePointer(to: &local, { ptr in
-                    ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
-                }) == 0 {
-                    var raw = local.sin6_addr
-                    let ip = withUnsafeBytes(of: &raw) { Array($0) }
-                    let isUnspecified = ip.allSatisfy { $0 == 0 }
-                    let isLinkLocal = ip.count == 16 && ip[0] == 0xfe && (ip[1] & 0xc0) == 0x80
-                    if !isUnspecified && !isLinkLocal && !out.contains(ip) { out.append(ip) }
-                }
+    let loopback: [UInt8] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    var list: UnsafeMutablePointer<ifaddrs>?
+    if getifaddrs(&list) == 0, let first = list {
+        defer { freeifaddrs(first) }
+        var cur: UnsafeMutablePointer<ifaddrs>? = first
+        while let node = cur {
+            let ifa = node.pointee
+            cur = ifa.ifa_next
+            guard (ifa.ifa_flags & UInt32(IFF_UP)) != 0,
+                  let addr = ifa.ifa_addr,
+                  addr.pointee.sa_family == sa_family_t(AF_INET6)
+            else { continue }
+            let sin6 = addr.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) { $0.pointee }
+            var raw = sin6.sin6_addr
+            let ip = withUnsafeBytes(of: &raw) { Array($0) }
+            let isUnspecified = ip.allSatisfy { $0 == 0 }
+            let isLinkLocal = ip.count == 16 && ip[0] == 0xfe && (ip[1] & 0xc0) == 0x80
+            if ip.count == 16, !isUnspecified, !isLinkLocal, ip != loopback, !out.contains(ip) {
+                out.append(ip)
             }
         }
     }
-    let loopback: [UInt8] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
     if !out.contains(loopback) { out.append(loopback) }
     return out
 }

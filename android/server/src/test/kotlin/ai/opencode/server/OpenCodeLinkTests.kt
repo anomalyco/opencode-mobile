@@ -58,6 +58,20 @@ class OpenCodeLinkTests {
             """{"code":"$token","relays":["wss://r1.example/ws","ws://127.0.0.1:8080/ws","wss://r1.example/ws","","https://bad.example/ws","wss://user:pass@bad.example/ws","wss://@bad.example/ws","wss://bad.example/ws#frag","wss://bad.example/a b"," wss://bad.example/ws","wss://bad.example:0/ws","wss://"]}""",
         )
         assertEquals(listOf("wss://r1.example/ws", "ws://127.0.0.1:8080/ws"), withRelays?.relays)
+        assertEquals(listOf("wss://r1.example/ws", "ws://127.0.0.1:8080/ws"), withRelays?.normalizedForRedemption?.relays)
+
+        val withUrlsAndRelays = OpenCodePairingLink.decode(
+            """{"code":"$token","urls":["http://127.0.0.1:4096","http://192.168.1.5:4096"],"relays":["wss://r1.example/ws"]}""",
+        )
+        assertEquals("http://192.168.1.5:4096", withUrlsAndRelays?.normalizedForRedemption?.origin)
+        assertEquals(listOf("wss://r1.example/ws"), withUrlsAndRelays?.normalizedForRedemption?.relays)
+
+        val copiedPayload = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(
+            """{"code":"$token","urls":["http://192.168.1.5:4096"],"relays":["wss://r1.example/ws","ws://127.0.0.1:8080/ws"]}""".toByteArray(),
+        )
+        val copied = OpenCodePairingLink.decodeCopied("Pair here: https://opencode.ai/pair#$copiedPayload")
+        assertEquals(listOf("wss://r1.example/ws", "ws://127.0.0.1:8080/ws"), copied?.relays)
+        assertEquals(listOf("wss://r1.example/ws", "ws://127.0.0.1:8080/ws"), copied?.normalizedForRedemption?.relays)
 
         val many = (1..20).joinToString(",") { "\"wss://r$it.example/ws\"" }
         val capped = OpenCodePairingLink.decode("""{"code":"$token","relays":[$many]}""")
@@ -82,7 +96,7 @@ class OpenCodeLinkTests {
             headers = listOf(OpenCodeServer.Header("X-Custom", "1")),
         )
         val upgraded = http.copy(
-            p2pServerPub = pub,
+            p2pPeerId = pub,
             p2pRelays = listOf("wss://p2p.anoma.ly/ws"),
             p2pDeviceID = "dev_1",
         )
@@ -111,7 +125,7 @@ class OpenCodeLinkTests {
         val httpReq = http.authorize(Request.Builder().url(http.endpoint("/api/info")!!)).build()
         assertNotNull(httpReq.header("Authorization"))
 
-        val p2pOnly = OpenCodeServer(url = "p2p://$pub", username = "opencode", password = "", p2pServerPub = pub)
+        val p2pOnly = OpenCodeServer(url = "p2p://$pub", username = "opencode", password = "", p2pPeerId = pub)
         assertTrue(p2pOnly.isP2POnly)
         assertEquals("opencode|p2p://$pub", p2pOnly.persistenceID)
         assertEquals("OpenCode Server", p2pOnly.displayName)
@@ -131,6 +145,7 @@ class OpenCodeLinkTests {
             P2pError.NotFound,
             P2pError.RelayUnavailable("down"),
             P2pError.LibraryUnavailable(),
+            P2pError.Signal("rate_limited", "slow down"),
         )
         for (err in fallbackErrors) {
             assertTrue(err.toString(), err.allowsHttpFallback)
@@ -268,7 +283,7 @@ class OpenCodeLinkTests {
             url = "http://192.168.1.20:4096",
             username = "opencode",
             password = "",
-            p2pServerPub = pub,
+            p2pPeerId = pub,
             p2pRelays = listOf("wss://p2p.anoma.ly/ws"),
         )
         val info = ai.opencode.server.live.ServerInfoPayload(
@@ -286,7 +301,7 @@ class OpenCodeLinkTests {
             username = "opencode",
             password = "secret",
             name = "Home Box",
-            p2pServerPub = pub,
+            p2pPeerId = pub,
             p2pRelays = listOf("wss://old.example/ws"),
             p2pDeviceID = "dev_old",
         )
@@ -294,7 +309,7 @@ class OpenCodeLinkTests {
             url = "p2p://$pub",
             username = "opencode",
             password = "",
-            p2pServerPub = pub,
+            p2pPeerId = pub,
             p2pRelays = listOf("wss://new.example/ws"),
             p2pDeviceID = "dev_new",
         ).keepingLocalSettings(listOf(upgraded))
@@ -305,6 +320,51 @@ class OpenCodeLinkTests {
         assertEquals("dev_new", repaired.p2pDeviceID)
         assertEquals(listOf("wss://new.example/ws"), repaired.p2pRelays)
         assertEquals(listOf("http://192.168.1.20:4096"), repaired.alternateURLs)
+    }
+
+    @Test
+    fun repairingOverHttpClearsOldP2pIdentity() {
+        val upgraded = OpenCodeServer(
+            url = "http://192.168.1.20:4096",
+            username = "opencode",
+            password = "old_secret",
+            name = "Home Box",
+            p2pPeerId = pub,
+            p2pRelays = listOf("wss://old.example/ws"),
+            p2pDeviceID = "dev_revoked",
+        )
+        val repaired = OpenCodeServer(
+            url = "http://192.168.1.20:4096",
+            username = "opencode",
+            password = "ocdev_new_token",
+        ).keepingLocalSettings(listOf(upgraded))
+
+        assertEquals(upgraded.persistenceID, repaired.persistenceID)
+        assertEquals("Home Box", repaired.name)
+        assertEquals("ocdev_new_token", repaired.password)
+        assertNull(repaired.p2pPeerId)
+        assertEquals(emptyList<String>(), repaired.p2pRelays)
+        assertNull(repaired.p2pDeviceID)
+    }
+
+    @Test
+    fun streamThrowsAuthRejectedOnRevocation() {
+        for (reason in listOf(
+            ai.opencode.server.p2p.CloseReason.Revoked,
+            ai.opencode.server.p2p.CloseReason.PolicyDenied,
+            ai.opencode.server.p2p.CloseReason.IdentityMismatch,
+        )) {
+            val shared = ai.opencode.server.p2p.StreamShared()
+            val stream = ai.opencode.server.p2p.P2pStream(1L, 0, shared) {}
+            shared.markConnClosed(reason, retryable = false)
+            try {
+                stream.inputStream.read(ByteArray(16))
+                fail("Expected P2pAuthRejectedException for $reason")
+            } catch (e: java.io.IOException) {
+                assertTrue(reason.name, e is ai.opencode.server.p2p.P2pAuthRejectedException)
+                assertEquals(UrlErrorCode.USER_AUTHENTICATION_REQUIRED, UrlErrorCode.fromThrowable(e))
+            }
+        }
     }
 
     @Test
@@ -361,7 +421,7 @@ class OpenCodeLinkTests {
             OpenCodeClient.liveValue.redeemPairing(link)
         }
         assertEquals("p2p://$peerId", server.url)
-        assertEquals(peerId, server.p2pServerPub)
+        assertEquals(peerId, server.p2pPeerId)
         assertEquals("dev_99", server.p2pDeviceID)
         assertEquals("studio-box", server.reportedHostname)
         assertEquals(listOf("wss://custom.example/ws"), passedRelays)
@@ -375,7 +435,7 @@ class OpenCodeLinkTests {
             url = httpURL,
             username = "opencode",
             password = "secret",
-            p2pServerPub = pub,
+            p2pPeerId = pub,
             p2pRelays = listOf("wss://p2p.anoma.ly/ws"),
         )
 
@@ -391,9 +451,9 @@ class OpenCodeLinkTests {
             message = "rejected",
             urlErrorCode = UrlErrorCode.USER_AUTHENTICATION_REQUIRED,
         )
-        val exceptionNamedError = OpenCodeClientError(
+        val causeError = OpenCodeClientError(
             message = "rejected",
-            transportException = ai.opencode.server.p2p.P2pAuthRejectedException::class.java.simpleName,
+            cause = P2pError.Closed(ai.opencode.server.p2p.CloseReason.IdentityMismatch, retryable = false).toIOException(),
         )
 
         withDependenciesSuspending({
@@ -403,7 +463,7 @@ class OpenCodeLinkTests {
                 register = {},
             )
         }) {
-            for (authError in listOf(revokedError, policyDeniedError, urlAuthError, exceptionNamedError)) {
+            for (authError in listOf(revokedError, policyDeniedError, urlAuthError, causeError)) {
                 val probed = mutableListOf<String>()
                 val store = ServerLinkStore(health = { candidate ->
                     probed += candidate.url

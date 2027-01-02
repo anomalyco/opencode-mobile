@@ -16,7 +16,7 @@ struct AppFeature {
     var advancedMethod: AdvancedMethod = .directHTTP
     /// Optional one-time code in the Advanced Direct HTTP form.
     var directHTTPCode = ""
-    var p2pServerPub: String?
+    var p2pPeerID: String?
     var p2pRelays: [String] = []
     var p2pDeviceID: String?
     var directHTTP = false
@@ -217,7 +217,7 @@ struct AppFeature {
           let name = header.name.trimmingCharacters(in: .whitespaces)
           return name.isEmpty ? nil : .init(name: name, value: header.value.trimmingCharacters(in: .whitespaces))
         },
-        p2pServerPub: p2pServerPub,
+        p2pPeerID: p2pPeerID,
         p2pRelays: p2pRelays,
         p2pDeviceID: p2pDeviceID,
         directHTTP: directHTTP
@@ -259,7 +259,7 @@ struct AppFeature {
       serverName = server.name ?? ""
       reportedHostname = server.reportedHostname
       headers = server.headers
-      p2pServerPub = server.p2pServerPub
+      p2pPeerID = server.p2pPeerID
       p2pRelays = server.p2pRelays
       p2pDeviceID = server.p2pDeviceID
       directHTTP = server.directHTTP

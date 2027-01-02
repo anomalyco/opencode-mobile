@@ -469,10 +469,14 @@ struct BloodP2PKitTests {
         let s1 = MemoryStream()
         s1.pushInbound(Array("HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello".utf8))
         var status = 0
+        var halfClosedDuringResponse = true
         var body = Data()
         try P2pHTTP1.perform(
             request: req, virtualHost: vhost, over: s1, readTimeout: 2,
-            onResponse: { status = $0.statusCode },
+            onResponse: {
+                status = $0.statusCode
+                halfClosedDuringResponse = s1.halfClosed
+            },
             onData: { body.append($0) }
         )
         let sent = String(decoding: s1.outbound, as: UTF8.self)
@@ -483,6 +487,8 @@ struct BloodP2PKitTests {
         #expect(!sent.contains("Origin:"))
         #expect(!sent.contains("Sec-Fetch-Mode:"))
         #expect(status == 200)
+        #expect(!halfClosedDuringResponse)
+        #expect(s1.halfClosed)
         #expect(String(data: body, encoding: .utf8) == "hello")
 
         let s2 = MemoryStream()
@@ -565,6 +571,7 @@ struct BloodP2PKitTests {
         #expect(P2pError.notFound.allowsHTTPFallback)
         #expect(P2pError.relayUnavailable("down").allowsHTTPFallback)
         #expect(P2pError.libraryUnavailable("missing").allowsHTTPFallback)
+        #expect(P2pError.signal(code: "rate_limited", message: "slow down").allowsHTTPFallback)
         #expect(!P2pError.codeUnavailable(.used).allowsHTTPFallback)
         #expect(!P2pError.codeUnavailable(.closed).allowsHTTPFallback)
         #expect(!P2pError.signal(code: "invalid_signature", message: "").allowsHTTPFallback)

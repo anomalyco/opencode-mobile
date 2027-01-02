@@ -21,7 +21,11 @@ internal sealed interface StreamFailure {
 
     fun toIOException(): IOException = when (this) {
         is Reset -> SocketException("p2p stream $streamId reset (code $code)")
-        is ConnClosed -> SocketException("p2p connection closed ($reason)")
+        is ConnClosed -> when (reason) {
+            CloseReason.Revoked, CloseReason.PolicyDenied, CloseReason.IdentityMismatch ->
+                P2pAuthRejectedException(reason, P2pError.Closed(reason, retryable))
+            else -> SocketException("p2p connection closed ($reason)")
+        }
     }
 
     fun toP2pError(): P2pError = when (this) {

@@ -51,7 +51,7 @@ extension AppFeature {
       state.serverName = ""
       state.reportedHostname = nil
       state.headers = []
-      state.p2pServerPub = nil
+      state.p2pPeerID = nil
       state.p2pRelays = []
       state.p2pDeviceID = nil
       state.directHTTP = false
@@ -110,7 +110,7 @@ extension AppFeature {
       // and reported hostname must not stick to a different server.
       state.alternateURLs = []
       state.reportedHostname = nil
-      state.p2pServerPub = nil
+      state.p2pPeerID = nil
       state.p2pRelays = []
       state.p2pDeviceID = nil
     }

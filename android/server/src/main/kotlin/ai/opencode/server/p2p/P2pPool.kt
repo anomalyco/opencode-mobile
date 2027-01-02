@@ -1,5 +1,6 @@
 package ai.opencode.server.p2p
 
+import java.security.MessageDigest
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -27,6 +28,7 @@ internal class P2pPool {
     private val endpoints = HashMap<String, MutableList<EndpointEntry>>()
     private val conns = HashMap<ConnKey, ConnSlot>()
     private val relayRegistry = ConcurrentHashMap<String, List<String>>()
+    private var cachedClientKey: Pair<ByteArray, String>? = null
 
     fun registerRelays(serverPubHex: String, relays: List<String>) {
         val key = serverPubHex.trim().lowercase()
@@ -45,8 +47,18 @@ internal class P2pPool {
         for (ep in active) ep.refreshNetwork(reconnectRelay)
     }
 
-    private fun clientKey(clientSeed: ByteArray): String =
-        P2pCrypto.hexEncode(P2pCrypto.ed25519PublicKey(clientSeed))
+    private fun clientKey(clientSeed: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(clientSeed)
+        synchronized(lock) {
+            val cached = cachedClientKey
+            if (cached != null && cached.first.contentEquals(digest)) return cached.second
+        }
+        val pubHex = P2pCrypto.hexEncode(P2pCrypto.ed25519PublicKey(clientSeed))
+        synchronized(lock) {
+            cachedClientKey = digest to pubHex
+        }
+        return pubHex
+    }
 
     fun pairWithToken(
         code: String,
@@ -85,6 +97,10 @@ internal class P2pPool {
         } catch (e: P2pError.Closed) {
             val key = ConnKey(clientKey(clientSeed), P2pCrypto.hexEncode(serverPub))
             invalidateIfSame(key, conn)
+            when (e.reason) {
+                CloseReason.Revoked, CloseReason.PolicyDenied, CloseReason.IdentityMismatch -> throw e
+                else -> Unit
+            }
             val remNs = deadlineNs - System.nanoTime()
             if (remNs <= 0L) throw P2pError.Timeout("p2p open_stream")
             getOrConnect(serverPub, relays, clientSeed, remNs.nanoseconds).openStream()
@@ -166,7 +182,12 @@ internal class P2pPool {
             finishDialError(key, gate, e)
             throw e
         }
-        if (!ep.isUsable) evictEndpoint(clientPubHex, ep)
+        if (!ep.isUsable) {
+            evictEndpoint(clientPubHex, ep)
+            val err = P2pError.ConnectFailed("p2p endpoint became unusable")
+            finishDialError(key, gate, err)
+            throw err
+        }
         synchronized(lock) {
             conns[key] = ConnSlot.Connected(conn, ep)
         }

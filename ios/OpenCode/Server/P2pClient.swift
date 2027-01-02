@@ -90,7 +90,7 @@ private nonisolated final class LiveP2pRuntime: Sendable {
   let workQueue = DispatchQueue(label: "ai.opencode.p2p.client", qos: .userInitiated, attributes: .concurrent)
 
   func register(_ server: OpenCodeServer) {
-    guard let pub = server.effectiveP2PServerPub else { return }
+    guard let pub = server.effectiveP2PPeerID else { return }
     pool.registerRelays(serverPubHex: pub, relays: server.p2pRelays)
   }
 

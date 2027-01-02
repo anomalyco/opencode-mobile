@@ -66,7 +66,7 @@ data class OpenCodePairingLink(
         get() {
             val origins = redeemOrigins
             val first = origins.firstOrNull() ?: return copy(origin = "", alternateOrigins = emptyList())
-            return OpenCodePairingLink(first, code, origins.drop(1), name, directHTTP)
+            return copy(origin = first, alternateOrigins = origins.drop(1))
         }
 
     /** The unauthenticated server descriptor for this link's reachable addresses. */
@@ -151,8 +151,10 @@ data class OpenCodePairingLink(
             val unwrapped = text.replace(wrapBreak, "")
             val links = copiedLinks(unwrapped).ifEmpty { copiedLinks(text) }
             val first = links.firstOrNull() ?: return null
-            val origins = links.filter { it.code == first.code }.flatMap { it.candidateOrigins }.distinct()
-            return OpenCodePairingLink(origins.firstOrNull().orEmpty(), first.code, origins.drop(1), first.name)
+            val matching = links.filter { it.code == first.code }
+            val origins = matching.flatMap { it.candidateOrigins }.distinct()
+            val relays = matching.flatMap { it.relays }.distinct().take(16)
+            return OpenCodePairingLink(origins.firstOrNull().orEmpty(), first.code, origins.drop(1), first.name, first.directHTTP, relays)
         }
 
         private val wrapBreak = Regex("""[ \t]*\r?\n[ \t]*(?![ \t]*\r?\n|(?i:https?|opencode(?:-ios)?)://)""")

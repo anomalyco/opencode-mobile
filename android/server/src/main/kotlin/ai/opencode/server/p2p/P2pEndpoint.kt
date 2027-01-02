@@ -1,5 +1,6 @@
 package ai.opencode.server.p2p
 
+import android.os.SystemClock
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -8,7 +9,7 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import java.io.IOException
-import java.net.DatagramSocket
+import java.net.NetworkInterface
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -33,7 +34,16 @@ private const val DRIVER_STACK_BYTES = 1024L * 1024L
 private const val DEFAULT_RX_HIGH_WATER_BYTES = 4L * 1024L * 1024L
 private const val MAX_ENGINE_CONNS = 64
 private const val MAX_POLL_BUF_BYTES = 16 * 1024 * 1024
-private val MONO_START_NS = System.nanoTime()
+private val USE_ELAPSED_REALTIME: Boolean = try {
+    SystemClock.elapsedRealtimeNanos() > 0L
+} catch (_: Throwable) {
+    false
+}
+
+private fun rawMonoNs(): Long =
+    if (USE_ELAPSED_REALTIME) SystemClock.elapsedRealtimeNanos() else System.nanoTime()
+
+private val MONO_START_NS = rawMonoNs()
 
 private val DNS_EXECUTOR = Executors.newCachedThreadPool { r ->
     Thread(r, "opencode-p2p-stun-dns").apply { isDaemon = true }
@@ -49,7 +59,7 @@ private val WS_HTTP_CLIENT: OkHttpClient by lazy {
 }
 
 private fun nowMonoNs(): ULong {
-    val elapsed = (System.nanoTime() - MONO_START_NS).coerceAtLeast(0L).toULong()
+    val elapsed = (rawMonoNs() - MONO_START_NS).coerceAtLeast(0L).toULong()
     return 1_000_000_000uL + elapsed
 }
 
@@ -219,7 +229,8 @@ internal class P2pEndpoint private constructor(
             val stopped = AtomicBoolean(false)
             val unusable = AtomicBoolean(false)
             val boot = CompletableFuture<Result<Unit>>()
-            val resolvedStun = stunAddr ?: if (relays.isNotEmpty()) DEFAULT_STUN_ADDR else null
+            val usesDefaultRelay = relays.any { it.trim() == DEFAULT_RELAY_URL }
+            val resolvedStun = stunAddr ?: if (usesDefaultRelay) DEFAULT_STUN_ADDR else null
             val endpoint = P2pEndpoint(cmdQueue, selector, stopped, unusable)
 
             val thread = Thread(
@@ -289,6 +300,7 @@ private fun runDriver(
     unusable: AtomicBoolean,
     post: (DriverCmd) -> Boolean,
 ) {
+    var udp4Error: IOException? = null
     val udp4 = try {
         DatagramChannel.open(StandardProtocolFamily.INET).apply {
             configureBlocking(false)
@@ -296,8 +308,8 @@ private fun runDriver(
             register(selector, SelectionKey.OP_READ)
         }
     } catch (e: IOException) {
-        boot.complete(Result.failure(P2pError.Io(e)))
-        return
+        udp4Error = e
+        null
     }
     val udp6 = runCatching {
         DatagramChannel.open(StandardProtocolFamily.INET6).apply {
@@ -306,6 +318,10 @@ private fun runDriver(
             register(selector, SelectionKey.OP_READ)
         }
     }.getOrNull()
+    if (udp4 == null && udp6 == null && relays.isEmpty()) {
+        boot.complete(Result.failure(P2pError.Io(udp4Error ?: IOException("failed to bind UDP socket"))))
+        return
+    }
 
     val randSeed = P2pCrypto.randomBytes(32)
     val cfgTlv = P2pCodec.encodeEndpointConfig(EndpointConfig(maxConns = MAX_ENGINE_CONNS))
@@ -315,7 +331,7 @@ private fun runDriver(
         P2pCrypto.wipeBytes(randSeed)
     }
     if (ep == 0L) {
-        runCatching { udp4.close() }
+        runCatching { udp4?.close() }
         runCatching { udp6?.close() }
         boot.complete(Result.failure(P2pError.ConnectFailed("bp_ep_new failed")))
         return
@@ -329,7 +345,7 @@ private fun runDriver(
 
 private class EndpointDriver(
     private val ep: Long,
-    private val udp4: DatagramChannel,
+    private val udp4: DatagramChannel?,
     private val udp6: DatagramChannel?,
     private val stunHostPort: String?,
     private val selector: Selector,
@@ -337,7 +353,7 @@ private class EndpointDriver(
     private val unusable: AtomicBoolean,
     private val post: (DriverCmd) -> Boolean,
 ) {
-    private val udp4Port = (udp4.localAddress as? InetSocketAddress)?.port ?: 0
+    private val udp4Port = (udp4?.localAddress as? InetSocketAddress)?.port ?: 0
     private val udp6Port = (udp6?.localAddress as? InetSocketAddress)?.port ?: 0
     private val sockets = HashMap<Int, WebSocket>()
     private val relays = ArrayList<String>()
@@ -369,7 +385,7 @@ private class EndpointDriver(
                 }
                 if (shouldStop) break
 
-                readUdp(udp4)
+                if (udp4 != null) readUdp(udp4)
                 if (udp6 != null) readUdp(udp6)
 
                 val nowNs = nowMonoNs()
@@ -413,7 +429,7 @@ private class EndpointDriver(
         conns.clear()
 
         BloodP2pNative.epFree(ep)
-        runCatching { udp4.close() }
+        runCatching { udp4?.close() }
         runCatching { udp6?.close() }
         for (d in shutdownDone) d.complete(Unit)
         shutdownDone.clear()
@@ -421,7 +437,7 @@ private class EndpointDriver(
 
     private fun pushLocalAddrs(nowNs: Long) {
         val addrs = ArrayList<InetSocketAddress>()
-        if (udp4Port > 0) {
+        if (udp4 != null && udp4Port > 0) {
             for (ip in discoverLocalV4()) addrs += InetSocketAddress(ip, udp4Port)
         }
         if (udp6 != null && udp6Port > 0) {
@@ -823,15 +839,20 @@ private fun resolveStunV4(addr: String): InetSocketAddress? {
 
 private fun discoverLocalV4(): List<Inet4Address> {
     val out = ArrayList<Inet4Address>(4)
-    for (probe in listOf("1.1.1.1", "10.255.255.254", "192.168.0.1")) {
-        try {
-            DatagramSocket().use { sock ->
-                sock.connect(InetAddress.getByName(probe), 80)
-                val local = sock.localAddress
-                if (local is Inet4Address && !local.isAnyLocalAddress && local !in out) out += local
+    try {
+        val ifaces = NetworkInterface.getNetworkInterfaces()
+        if (ifaces != null) {
+            for (iface in ifaces) {
+                val up = try { iface.isUp } catch (_: Exception) { false }
+                if (!up) continue
+                for (addr in iface.inetAddresses) {
+                    if (addr is Inet4Address && !addr.isAnyLocalAddress && !addr.isLoopbackAddress && addr !in out) {
+                        out += addr
+                    }
+                }
             }
-        } catch (_: Exception) {
         }
+    } catch (_: Exception) {
     }
     if (LOCALHOST_V4 !in out) out += LOCALHOST_V4
     return out
@@ -840,11 +861,16 @@ private fun discoverLocalV4(): List<Inet4Address> {
 private fun discoverLocalV6(): List<Inet6Address> {
     val out = ArrayList<Inet6Address>(2)
     try {
-        DatagramSocket().use { sock ->
-            sock.connect(InetAddress.getByName("2606:4700:4700::1111"), 80)
-            val local = sock.localAddress
-            if (local is Inet6Address && !local.isAnyLocalAddress && !local.isLinkLocalAddress && local !in out) {
-                out += local
+        val ifaces = NetworkInterface.getNetworkInterfaces()
+        if (ifaces != null) {
+            for (iface in ifaces) {
+                val up = try { iface.isUp } catch (_: Exception) { false }
+                if (!up) continue
+                for (addr in iface.inetAddresses) {
+                    if (addr is Inet6Address && !addr.isAnyLocalAddress && !addr.isLinkLocalAddress && !addr.isLoopbackAddress && addr !in out) {
+                        out += addr
+                    }
+                }
             }
         }
     } catch (_: Exception) {

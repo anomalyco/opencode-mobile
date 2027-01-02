@@ -155,8 +155,10 @@ public enum P2pError: Error, Sendable, Equatable, LocalizedError, CustomStringCo
         switch self {
         case .notFound, .relayUnavailable, .libraryUnavailable:
             return true
+        case let .signal(code, _):
+            return code == "rate_limited" || code == "unavailable" || code == "overloaded" || code == "internal_error"
         case .abiMismatch, .invalidCode, .codeUnavailable, .pairFailed,
-             .signal, .connectFailed, .closed, .streamReset, .timeout, .invalidArgument:
+             .connectFailed, .closed, .streamReset, .timeout, .invalidArgument:
             return false
         }
     }

@@ -26,15 +26,15 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   /// Sent with every request to this server (a proxy in front of it, such as
   /// Cloudflare Access, may need them). Kept in the keychain with the password.
   var headers: [Header] = []
-  /// Pinned Ed25519 public key (normalized lowercase 64-char hex) for OpenCode Link (`blood-p2p`).
-  var p2pServerPub: String? = nil {
+  /// Hashed v2 `peer_id` (normalized lowercase 64-char hex) for OpenCode Link (`blood-p2p`).
+  var p2pPeerID: String? = nil {
     didSet {
-      let normalized = p2pServerPub.flatMap(Self.normalizeHex64)
-      if p2pServerPub != normalized { p2pServerPub = normalized }
+      let normalized = p2pPeerID.flatMap(Self.normalizeHex64)
+      if p2pPeerID != normalized { p2pPeerID = normalized }
       refreshPersistenceID()
     }
   }
-  /// Signaling / relay WebSocket URLs for `p2pServerPub`.
+  /// Signaling / relay WebSocket URLs for `p2pPeerID`.
   var p2pRelays: [String] = []
   /// Server-assigned device ID from `opencode-pair-token/2` enrollment.
   var p2pDeviceID: String? = nil
@@ -68,12 +68,12 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     name: String? = nil,
     reportedHostname: String? = nil,
     headers: [Header] = [],
-    p2pServerPub: String? = nil,
+    p2pPeerID: String? = nil,
     p2pRelays: [String] = [],
     p2pDeviceID: String? = nil,
     directHTTP: Bool = false
   ) {
-    let normalizedPub = p2pServerPub.flatMap(Self.normalizeHex64)
+    let normalizedPub = p2pPeerID.flatMap(Self.normalizeHex64)
     self.url = url
     self.username = username
     self.password = password
@@ -81,19 +81,19 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     self.name = name
     self.reportedHostname = reportedHostname
     self.headers = headers
-    self.p2pServerPub = normalizedPub
+    self.p2pPeerID = normalizedPub
     self.p2pRelays = p2pRelays
     self.p2pDeviceID = p2pDeviceID
     self.directHTTP = directHTTP
     persistenceID = Self.makePersistenceID(
-      username: username, url: url, alternateURLs: alternateURLs, p2pServerPub: normalizedPub
+      username: username, url: url, alternateURLs: alternateURLs, p2pPeerID: normalizedPub
     )
   }
 
   /// `persistenceID` is derived, so it is never saved.
   private enum CodingKeys: String, CodingKey {
     case url, username, password, alternateURLs, name, reportedHostname, headers
-    case p2pServerPub, p2pRelays, p2pDeviceID, directHTTP
+    case p2pPeerID, p2pRelays, p2pDeviceID, directHTTP
   }
 
   /// `alternateURLs`, `name`, `reportedHostname`, `headers`, and the P2P fields post-date the
@@ -107,13 +107,13 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     name = try container.decodeIfPresent(String.self, forKey: .name)
     reportedHostname = try container.decodeIfPresent(String.self, forKey: .reportedHostname)
     headers = try container.decodeIfPresent([Header].self, forKey: .headers) ?? []
-    let rawPub = try container.decodeIfPresent(String.self, forKey: .p2pServerPub)
-    p2pServerPub = rawPub.flatMap(Self.normalizeHex64)
+    let rawPub = try container.decodeIfPresent(String.self, forKey: .p2pPeerID)
+    p2pPeerID = rawPub.flatMap(Self.normalizeHex64)
     p2pRelays = try container.decodeIfPresent([String].self, forKey: .p2pRelays) ?? []
     p2pDeviceID = try container.decodeIfPresent(String.self, forKey: .p2pDeviceID)
     directHTTP = try container.decodeIfPresent(Bool.self, forKey: .directHTTP) ?? false
     persistenceID = Self.makePersistenceID(
-      username: username, url: url, alternateURLs: alternateURLs, p2pServerPub: p2pServerPub
+      username: username, url: url, alternateURLs: alternateURLs, p2pPeerID: p2pPeerID
     )
   }
 
@@ -152,18 +152,18 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     parseP2PVirtualHost(host) != nil
   }
 
-  /// The server's normalized P2P public key, from `p2pServerPub` or a `p2p://` `url`.
-  var effectiveP2PServerPub: String? {
-    p2pServerPub ?? Self.parseP2PURL(url)
+  /// The server's normalized P2P peer ID, from `p2pPeerID` or a `p2p://` `url`.
+  var effectiveP2PPeerID: String? {
+    p2pPeerID ?? Self.parseP2PURL(url)
   }
 
   var isP2PURL: Bool { Self.parseP2PURL(url) != nil }
 
-  var hasP2P: Bool { effectiveP2PServerPub != nil }
+  var hasP2P: Bool { effectiveP2PPeerID != nil }
 
   /// Canonical `p2p://<64-hex>` URL when P2P is configured and Direct HTTP is off.
   var p2pURL: String? {
-    guard !directHTTP, let pub = effectiveP2PServerPub else { return nil }
+    guard !directHTTP, let pub = effectiveP2PPeerID else { return nil }
     return "p2p://\(pub)"
   }
 
@@ -189,7 +189,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
 
   private mutating func refreshPersistenceID() {
     persistenceID = Self.makePersistenceID(
-      username: username, url: url, alternateURLs: alternateURLs, p2pServerPub: p2pServerPub
+      username: username, url: url, alternateURLs: alternateURLs, p2pPeerID: p2pPeerID
     )
   }
 
@@ -197,7 +197,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     username: String,
     url: String,
     alternateURLs: [String],
-    p2pServerPub: String?
+    p2pPeerID: String?
   ) -> String {
     var seen: Set<String> = []
     let httpURLs = ([url] + alternateURLs).filter {
@@ -209,7 +209,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     if !httpURLs.isEmpty {
       return ([username] + httpURLs.sorted()).joined(separator: "|")
     }
-    if let pub = parseP2PURL(url) ?? p2pServerPub.flatMap(normalizeHex64) {
+    if let pub = parseP2PURL(url) ?? p2pPeerID.flatMap(normalizeHex64) {
       return username + "|p2p://" + pub
     }
     return username + "|" + url
@@ -219,7 +219,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   /// its old entry rather than listing twice.
   func supersedes(_ saved: OpenCodeServer) -> Bool {
     if saved.persistenceID == persistenceID || saved.url == url { return true }
-    if let pub = effectiveP2PServerPub, pub == saved.effectiveP2PServerPub { return true }
+    if let pub = effectiveP2PPeerID, pub == saved.effectiveP2PPeerID { return true }
     return false
   }
 
@@ -291,7 +291,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
       name: name,
       reportedHostname: reportedHostname,
       headers: headers,
-      p2pServerPub: p2pServerPub,
+      p2pPeerID: p2pPeerID,
       p2pRelays: p2pRelays,
       p2pDeviceID: p2pDeviceID,
       directHTTP: directHTTP
@@ -419,7 +419,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   /// Whether this server and `other` answer on any of the same origins, so
   /// both can use the same cached response for a request URL.
   func sharesOrigin(with other: OpenCodeServer) -> Bool {
-    if let pub = effectiveP2PServerPub, pub == other.effectiveP2PServerPub { return true }
+    if let pub = effectiveP2PPeerID, pub == other.effectiveP2PPeerID { return true }
     let origins = Set(candidateURLs.compactMap(Self.origin))
     return other.candidateURLs.contains { candidate in
       guard let origin = Self.origin(candidate) else { return false }
@@ -444,7 +444,7 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
   /// Whether `url` shares scheme, host, and effective port with any of this
   /// server's candidate addresses (or matches its pinned P2P public key).
   func matchesOrigin(of url: URL) -> Bool {
-    if let pub = effectiveP2PServerPub {
+    if let pub = effectiveP2PPeerID {
       if Self.parseP2PURL(url.absoluteString) == pub { return true }
       if let host = url.host, Self.parseP2PVirtualHost(host) == pub { return true }
     }
@@ -497,19 +497,23 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     server.name = old.name ?? server.name
     server.reportedHostname = server.reportedHostname ?? old.reportedHostname
     if server.headers.isEmpty { server.headers = old.headers }
-    if !server.directHTTP {
-      if server.p2pServerPub == nil { server.p2pServerPub = old.p2pServerPub }
-      if server.p2pRelays.isEmpty { server.p2pRelays = old.p2pRelays }
-      if server.p2pDeviceID == nil { server.p2pDeviceID = old.p2pDeviceID }
+    if !server.directHTTP, server.hasP2P {
+      let samePeer = server.effectiveP2PPeerID == old.effectiveP2PPeerID
+      if server.p2pRelays.isEmpty, samePeer { server.p2pRelays = old.p2pRelays }
       // Re-pairing an upgraded HTTP+P2P server over a P2P-only link keeps its
       // HTTP fallback addresses so `persistenceID` (and local state) stays intact.
       if server.isP2POnly,
-         let pub = server.effectiveP2PServerPub,
-         pub == old.effectiveP2PServerPub,
+         samePeer,
          !old.httpCandidateURLs.isEmpty {
         server.alternateURLs = old.httpCandidateURLs
         if server.password.isEmpty { server.password = old.password }
       }
+    } else if !server.hasP2P {
+      // Re-pairing over HTTP must not inherit an old or revoked P2P identity;
+      // silent `self/key` upgrade will cleanly re-enroll if supported.
+      server.p2pPeerID = nil
+      server.p2pRelays = []
+      server.p2pDeviceID = nil
     }
     return server
   }
@@ -587,9 +591,9 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     return request
   }
 
-  static let machineFileReadPath = "/api/experimental/machine/file/read"
+  static let machineFileReadPath = "/api/experimental/device/file/read"
 
-  /// `GET /api/experimental/machine/file/read?path=<machine>:<path>`, authenticated:
+  /// `GET /api/experimental/device/file/read?path=<machine>:<path>`, authenticated:
   /// a file on a machine paired with the server, with ranges and validators
   /// like `/api/fs/read`.
   func machineFileReadRequest(path: String) -> URLRequest? {

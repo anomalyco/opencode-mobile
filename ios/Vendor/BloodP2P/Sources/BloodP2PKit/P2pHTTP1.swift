@@ -148,8 +148,10 @@ public enum P2pHTTP1 {
         if let body, !body.isEmpty {
             try stream.writeAll(body)
         }
-        stream.halfClose()
 
+        // Keep the write side open while reading the response; Content-Length and
+        // Connection: close frame the request, and servers without httpAllowHalfOpen
+        // abort the response on an early FIN.
         try readResponse(
             method: method,
             from: stream,
@@ -157,6 +159,7 @@ public enum P2pHTTP1 {
             onResponse: onResponse,
             onData: onData
         )
+        stream.halfClose()
     }
 
     /// Incrementally reads and parses an HTTP/1.1 response from `stream`, delivering body chunks

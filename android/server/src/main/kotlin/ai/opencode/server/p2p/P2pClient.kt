@@ -72,7 +72,7 @@ data class P2pClient(
                     }
                 },
                 register = { server ->
-                    val pub = server.p2pServerPub ?: OpenCodeServer.parseP2PURL(server.url)
+                    val pub = server.p2pPeerId ?: OpenCodeServer.parseP2PURL(server.url)
                     if (pub != null) {
                         P2pRuntime.pool.registerRelays(pub, server.p2pRelays)
                     }

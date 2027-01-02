@@ -89,11 +89,11 @@ class P2pUpgradeTests {
         assertEquals(baseServer.password, saved.password)
         assertEquals(baseServer.name, saved.name)
         assertEquals(baseServer.headers, saved.headers)
-        assertEquals(peerIdHex, saved.p2pServerPub)
+        assertEquals(peerIdHex, saved.p2pPeerId)
         assertEquals(registeredRelays, saved.p2pRelays)
         assertEquals("dev_42", saved.p2pDeviceID)
-        assertEquals(peerIdHex, store.state.savedServer.value?.p2pServerPub)
-        assertEquals(peerIdHex, store.state.home?.server?.p2pServerPub)
+        assertEquals(peerIdHex, store.state.savedServer.value?.p2pPeerId)
+        assertEquals(peerIdHex, store.state.home?.server?.p2pPeerId)
         assertEquals("p2p://$peerIdHex", adopted.single().url)
     }
 
@@ -144,7 +144,7 @@ class P2pUpgradeTests {
         store.send(AppFeature.Action.HomeResponse(1, Result.success(emptySnapshot)))
         store.finish()
         assertFalse(infoCalled)
-        assertNull(store.state.savedServers.value.single().p2pServerPub)
+        assertNull(store.state.savedServers.value.single().p2pPeerId)
     }
 
     @Test
@@ -179,7 +179,7 @@ class P2pUpgradeTests {
             store.finish()
             assertTrue(failed)
             assertFalse(probedP2p)
-            assertNull(store.state.savedServers.value.single().p2pServerPub)
+            assertNull(store.state.savedServers.value.single().p2pPeerId)
         }
     }
 
@@ -206,7 +206,7 @@ class P2pUpgradeTests {
             store.send(AppFeature.Action.HomeResponse(1, Result.success(emptySnapshot)))
             store.finish()
             assertTrue("status=$status", failed)
-            assertNull(store.state.savedServers.value.single().p2pServerPub)
+            assertNull(store.state.savedServers.value.single().p2pPeerId)
         }
     }
 
@@ -235,7 +235,7 @@ class P2pUpgradeTests {
         store.send(AppFeature.Action.HomeResponse(1, Result.success(emptySnapshot)))
         store.finish()
         assertTrue(failed)
-        assertNull(store.state.savedServers.value.single().p2pServerPub)
+        assertNull(store.state.savedServers.value.single().p2pPeerId)
     }
 
     @Test
@@ -293,13 +293,13 @@ class P2pUpgradeTests {
         store.send(AppFeature.Action.Task)
         store.receive(AppFeature.Action.P2pUpgradeSucceeded(baseServer.persistenceID, peerIdHex, relays, "dev_42"))
         store.finish()
-        assertEquals(peerIdHex, store.state.home?.server?.p2pServerPub)
+        assertEquals(peerIdHex, store.state.home?.server?.p2pPeerId)
     }
 
     @Test
     fun editingServerUrlClearsP2pFields() = runTest {
         val upgraded = baseServer.copy(
-            p2pServerPub = pubHex,
+            p2pPeerId = pubHex,
             p2pRelays = relays,
             p2pDeviceID = "dev_42",
         )
@@ -318,7 +318,7 @@ class P2pUpgradeTests {
         }
         store.exhaustive = false
         store.send(AppFeature.Action.ConnectButtonTapped)
-        assertNull(store.state.p2pServerPub)
+        assertNull(store.state.p2pPeerId)
         assertTrue(store.state.p2pRelays.isEmpty())
         assertNull(store.state.p2pDeviceID)
         store.finish()

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Remote server coordinates + client identity seed for an `opencode-http/1` P2P connection.
@@ -26,8 +27,19 @@ public final class P2pPool: @unchecked Sendable {
         let serverPubHex: String
     }
 
-    private static func clientKey(for seed: [UInt8]) throws -> String {
-        P2pCrypto.hexEncode(try P2pCrypto.ed25519PublicKey(seed: seed))
+    private func clientKey(for seed: [UInt8]) throws -> String {
+        let digest = Array(SHA256.hash(data: seed))
+        lock.lock()
+        if let cached = cachedClientKey, cached.seedHash == digest {
+            lock.unlock()
+            return cached.pubHex
+        }
+        lock.unlock()
+        let pubHex = P2pCrypto.hexEncode(try P2pCrypto.ed25519PublicKey(seed: seed))
+        lock.lock()
+        cachedClientKey = (seedHash: digest, pubHex: pubHex)
+        lock.unlock()
+        return pubHex
     }
 
     private final class Gate<T: Sendable>: @unchecked Sendable {
@@ -75,6 +87,7 @@ public final class P2pPool: @unchecked Sendable {
     private var endpoints: [String: [EndpointEntry]] = [:]
     private var conns: [ConnKey: ConnSlot] = [:]
     private var relayRegistry: [String: [String]] = [:]
+    private var cachedClientKey: (seedHash: [UInt8], pubHex: String)?
 
     public init() {}
 
@@ -135,7 +148,7 @@ public final class P2pPool: @unchecked Sendable {
         platform: String
     ) throws -> EnrolledServer {
         let normalized = Self.normalizeRelays(relays)
-        let clientPubHex = try Self.clientKey(for: clientSeed)
+        let clientPubHex = try clientKey(for: clientSeed)
         let (ep, existed) = try getOrBindEndpoint(clientSeed: clientSeed, clientPubHex: clientPubHex, relays: normalized)
         do {
             let enrolled = try P2pPairing.pairOnEndpoint(
@@ -166,7 +179,7 @@ public final class P2pPool: @unchecked Sendable {
         guard relays(forServerPubHex: serverPubHex) != nil else {
             throw P2pError.connectFailed("unregistered p2p peer")
         }
-        let clientPubHex = try Self.clientKey(for: target.clientSeed)
+        let clientPubHex = try clientKey(for: target.clientSeed)
         let key = ConnKey(clientPubHex: clientPubHex, serverPubHex: serverPubHex)
         let deadline = Date(timeIntervalSinceNow: max(0, timeout))
 
@@ -208,9 +221,15 @@ public final class P2pPool: @unchecked Sendable {
         let conn = try getOrConnect(target: target, timeout: timeout)
         do {
             return try conn.openStream()
-        } catch P2pError.closed {
-            let clientPubHex = try Self.clientKey(for: target.clientSeed)
+        } catch let P2pError.closed(reason, retryable) {
+            let clientPubHex = try clientKey(for: target.clientSeed)
             invalidateIfSame(key: ConnKey(clientPubHex: clientPubHex, serverPubHex: target.serverPubHex), stale: conn)
+            switch reason {
+            case .revoked, .policyDenied, .identityMismatch:
+                throw P2pError.closed(reason: reason, retryable: retryable)
+            default:
+                break
+            }
             let rem = deadline.timeIntervalSinceNow
             guard rem > 0 else { throw P2pError.timeout("p2p open_stream") }
             let fresh = try getOrConnect(target: target, timeout: rem)
@@ -431,7 +450,9 @@ public final class P2pPool: @unchecked Sendable {
         }
         do {
             let conn = try ep.connect(serverPub: target.serverPub, protocolName: P2pConstants.httpALPN, timeout: rem)
-            if !ep.isUsable { evictEndpoint(clientPubHex: key.clientPubHex, target: ep) }
+            if !ep.isUsable {
+                throw P2pError.connectFailed("p2p endpoint became unusable")
+            }
             lock.lock()
             conns[key] = .connected(conn: conn, endpoint: ep)
             lock.unlock()

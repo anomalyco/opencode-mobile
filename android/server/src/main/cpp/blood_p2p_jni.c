@@ -155,13 +155,13 @@ static bool load_sym(void *handle, const char *name, void *slot) {
 }
 
 static inline const uint8_t *acquire_in(
-    JNIEnv *env, jbyteArray arr, jbyte **raw, size_t *len, jboolean *is_copy) {
+    JNIEnv *env, jbyteArray arr, jbyte **raw, size_t *len, jboolean *is_copy, bool *ok) {
     *raw = NULL;
     *len = 0;
     if (is_copy != NULL) {
         *is_copy = JNI_FALSE;
     }
-    if (arr == NULL) {
+    if (!*ok || arr == NULL) {
         return NULL;
     }
     jsize n = (*env)->GetArrayLength(env, arr);
@@ -169,7 +169,11 @@ static inline const uint8_t *acquire_in(
         return NULL;
     }
     jbyte *ptr = (*env)->GetByteArrayElements(env, arr, is_copy);
-    if (ptr == NULL) {
+    if (ptr == NULL || (*env)->ExceptionCheck(env)) {
+        if (ptr != NULL) {
+            (*env)->ReleaseByteArrayElements(env, arr, ptr, JNI_ABORT);
+        }
+        *ok = false;
         return NULL;
     }
     *raw = ptr;
@@ -193,10 +197,11 @@ static inline void release_secret_in(
     }
 }
 
-static inline uint8_t *acquire_out(JNIEnv *env, jbyteArray arr, jbyte **raw, size_t *len) {
+static inline uint8_t *acquire_out(
+    JNIEnv *env, jbyteArray arr, jbyte **raw, size_t *len, bool *ok) {
     *raw = NULL;
     *len = 0;
-    if (arr == NULL) {
+    if (!*ok || arr == NULL) {
         return NULL;
     }
     jsize n = (*env)->GetArrayLength(env, arr);
@@ -204,7 +209,11 @@ static inline uint8_t *acquire_out(JNIEnv *env, jbyteArray arr, jbyte **raw, siz
         return NULL;
     }
     jbyte *ptr = (*env)->GetByteArrayElements(env, arr, NULL);
-    if (ptr == NULL) {
+    if (ptr == NULL || (*env)->ExceptionCheck(env)) {
+        if (ptr != NULL) {
+            (*env)->ReleaseByteArrayElements(env, arr, ptr, JNI_ABORT);
+        }
+        *ok = false;
         return NULL;
     }
     *raw = ptr;
@@ -325,11 +334,12 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epNew(
     jbyte *sr, *rr, *cr;
     size_t sl, rl, cl;
     jboolean sc, rc_copy;
-    const uint8_t *sp = acquire_in(env, seed, &sr, &sl, &sc);
-    const uint8_t *rp = acquire_in(env, rand_seed, &rr, &rl, &rc_copy);
-    const uint8_t *cp = acquire_in(env, cfg_tlv, &cr, &cl, NULL);
-    uint64_t h = g_lib.bp_ep_new(sp, sl, rp, rl, cp, cl, (uint64_t)now_secs, (uint64_t)now_ns);
-    if (g_lib.blood_last_trap_code() != 0) h = 0;
+    bool ok = true;
+    const uint8_t *sp = acquire_in(env, seed, &sr, &sl, &sc, &ok);
+    const uint8_t *rp = acquire_in(env, rand_seed, &rr, &rl, &rc_copy, &ok);
+    const uint8_t *cp = acquire_in(env, cfg_tlv, &cr, &cl, NULL, &ok);
+    uint64_t h = ok ? g_lib.bp_ep_new(sp, sl, rp, rl, cp, cl, (uint64_t)now_secs, (uint64_t)now_ns) : 0;
+    if (ok && g_lib.blood_last_trap_code() != 0) h = 0;
     release_secret_in(env, seed, sr, sl, sc);
     release_secret_in(env, rand_seed, rr, rl, rc_copy);
     release_in(env, cfg_tlv, cr);
@@ -351,8 +361,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epIdentity(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *oraw;
     size_t olen;
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_ep_identity((uint64_t)ep, op, olen));
+    bool ok = true;
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_identity((uint64_t)ep, op, olen)) : BP_ERR_INTERNAL;
     release_out(env, out, oraw, rc > 0);
     return rc;
 }
@@ -365,8 +376,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epReseed(
     jbyte *er;
     size_t el;
     jboolean ec;
-    const uint8_t *ep_ptr = acquire_in(env, entropy, &er, &el, &ec);
-    jint rc = guard_trap(g_lib.bp_ep_reseed((uint64_t)ep, ep_ptr, el));
+    bool ok = true;
+    const uint8_t *ep_ptr = acquire_in(env, entropy, &er, &el, &ec, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_reseed((uint64_t)ep, ep_ptr, el)) : BP_ERR_INTERNAL;
     release_secret_in(env, entropy, er, el, ec);
     return rc;
 }
@@ -378,8 +390,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epSetRelays(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *ur;
     size_t ul;
-    const uint8_t *up = acquire_in(env, urls, &ur, &ul, NULL);
-    jint rc = guard_trap(g_lib.bp_ep_set_relays((uint64_t)ep, up, ul, (uint64_t)now_ns));
+    bool ok = true;
+    const uint8_t *up = acquire_in(env, urls, &ur, &ul, NULL, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_set_relays((uint64_t)ep, up, ul, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, urls, ur);
     return rc;
 }
@@ -391,9 +404,10 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epSetLocalAddrs(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *ar, *sr;
     size_t al, sl;
-    const uint8_t *ap = acquire_in(env, addrs, &ar, &al, NULL);
-    const uint8_t *sp = acquire_in(env, stun_addr, &sr, &sl, NULL);
-    jint rc = guard_trap(g_lib.bp_ep_set_local_addrs((uint64_t)ep, ap, al, sp, sl, (uint64_t)now_ns));
+    bool ok = true;
+    const uint8_t *ap = acquire_in(env, addrs, &ar, &al, NULL, &ok);
+    const uint8_t *sp = acquire_in(env, stun_addr, &sr, &sl, NULL, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_set_local_addrs((uint64_t)ep, ap, al, sp, sl, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, addrs, ar);
     release_in(env, stun_addr, sr);
     return rc;
@@ -417,10 +431,11 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epOnUdp(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *fr, *dr;
     size_t fl, dl;
-    const uint8_t *fp = acquire_in(env, from_addr, &fr, &fl, NULL);
-    const uint8_t *dp = acquire_in(env, data, &dr, &dl, NULL);
+    bool ok = true;
+    const uint8_t *fp = acquire_in(env, from_addr, &fr, &fl, NULL, &ok);
+    const uint8_t *dp = acquire_in(env, data, &dr, &dl, NULL, &ok);
     size_t use_len = (data_len > 0 && (size_t)data_len <= dl) ? (size_t)data_len : 0;
-    jint rc = guard_trap(g_lib.bp_ep_on_udp((uint64_t)ep, fp, fl, dp, use_len, (uint64_t)now_ns));
+    jint rc = ok ? guard_trap(g_lib.bp_ep_on_udp((uint64_t)ep, fp, fl, dp, use_len, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, from_addr, fr);
     release_in(env, data, dr);
     return rc;
@@ -442,8 +457,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epOnWsText(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *tr;
     size_t tl;
-    const uint8_t *tp = acquire_in(env, text, &tr, &tl, NULL);
-    jint rc = guard_trap(g_lib.bp_ep_on_ws_text((uint64_t)ep, (uint32_t)relay_idx, tp, tl, (uint64_t)now_ns));
+    bool ok = true;
+    const uint8_t *tp = acquire_in(env, text, &tr, &tl, NULL, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_on_ws_text((uint64_t)ep, (uint32_t)relay_idx, tp, tl, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, text, tr);
     return rc;
 }
@@ -455,8 +471,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epOnWsBin(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *dr;
     size_t dl;
-    const uint8_t *dp = acquire_in(env, data, &dr, &dl, NULL);
-    jint rc = guard_trap(g_lib.bp_ep_on_ws_bin((uint64_t)ep, (uint32_t)relay_idx, dp, dl, (uint64_t)now_ns));
+    bool ok = true;
+    const uint8_t *dp = acquire_in(env, data, &dr, &dl, NULL, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_on_ws_bin((uint64_t)ep, (uint32_t)relay_idx, dp, dl, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, data, dr);
     return rc;
 }
@@ -468,9 +485,10 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epOnWsClosed(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *rr;
     size_t rl;
-    const uint8_t *rp = acquire_in(env, reason, &rr, &rl, NULL);
-    jint rc = guard_trap(g_lib.bp_ep_on_ws_closed(
-        (uint64_t)ep, (uint32_t)relay_idx, (uint16_t)code, rp, rl, (uint64_t)now_ns));
+    bool ok = true;
+    const uint8_t *rp = acquire_in(env, reason, &rr, &rl, NULL, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_on_ws_closed(
+        (uint64_t)ep, (uint32_t)relay_idx, (uint16_t)code, rp, rl, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, reason, rr);
     return rc;
 }
@@ -484,14 +502,15 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epConnect(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *pr, *prr, *er, *cr, *oraw;
     size_t pl, prl, el, cl, olen;
-    const uint8_t *pp = acquire_in(env, peer_id, &pr, &pl, NULL);
-    const uint8_t *prp = acquire_in(env, protocol, &prr, &prl, NULL);
-    const uint8_t *ep_ptr = acquire_in(env, expected_peer_id, &er, &el, NULL);
-    const uint8_t *cp = acquire_in(env, cfg_tlv, &cr, &cl, NULL);
-    uint8_t *op = acquire_out(env, out_conn_id, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_ep_connect(
+    bool ok = true;
+    const uint8_t *pp = acquire_in(env, peer_id, &pr, &pl, NULL, &ok);
+    const uint8_t *prp = acquire_in(env, protocol, &prr, &prl, NULL, &ok);
+    const uint8_t *ep_ptr = acquire_in(env, expected_peer_id, &er, &el, NULL, &ok);
+    const uint8_t *cp = acquire_in(env, cfg_tlv, &cr, &cl, NULL, &ok);
+    uint8_t *op = acquire_out(env, out_conn_id, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_connect(
         (uint64_t)ep, pp, pl, prp, prl, ep_ptr, el, cp, cl,
-        (uint64_t)timeout_ms, (uint64_t)now_secs, (uint64_t)now_ns, op, olen));
+        (uint64_t)timeout_ms, (uint64_t)now_secs, (uint64_t)now_ns, op, olen)) : BP_ERR_INTERNAL;
     release_in(env, peer_id, pr);
     release_in(env, protocol, prr);
     release_in(env, expected_peer_id, er);
@@ -518,8 +537,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epConnDescribe(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *oraw;
     size_t olen;
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_ep_conn_describe((uint64_t)ep, (uint64_t)conn_id, op, olen));
+    bool ok = true;
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_conn_describe((uint64_t)ep, (uint64_t)conn_id, op, olen)) : BP_ERR_INTERNAL;
     release_out(env, out, oraw, rc > 0);
     return rc;
 }
@@ -540,9 +560,10 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epStreamSend(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *dr;
     size_t dl;
-    const uint8_t *dp = acquire_in(env, data, &dr, &dl, NULL);
-    jint rc = guard_trap(g_lib.bp_ep_stream_send(
-        (uint64_t)ep, (uint64_t)conn_id, (uint16_t)stream_id, dp, dl, (uint64_t)now_ns));
+    bool ok = true;
+    const uint8_t *dp = acquire_in(env, data, &dr, &dl, NULL, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_stream_send(
+        (uint64_t)ep, (uint64_t)conn_id, (uint16_t)stream_id, dp, dl, (uint64_t)now_ns)) : BP_ERR_INTERNAL;
     release_in(env, data, dr);
     return rc;
 }
@@ -585,10 +606,11 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epPairLookup(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *lr, *oraw;
     size_t ll, olen;
-    const uint8_t *lp = acquire_in(env, lookup_id, &lr, &ll, NULL);
-    uint8_t *op = acquire_out(env, out_op_id, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_ep_pair_lookup(
-        (uint64_t)ep, lp, ll, (uint64_t)timeout_ms, (uint64_t)now_ns, op, olen));
+    bool ok = true;
+    const uint8_t *lp = acquire_in(env, lookup_id, &lr, &ll, NULL, &ok);
+    uint8_t *op = acquire_out(env, out_op_id, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_pair_lookup(
+        (uint64_t)ep, lp, ll, (uint64_t)timeout_ms, (uint64_t)now_ns, op, olen)) : BP_ERR_INTERNAL;
     release_in(env, lookup_id, lr);
     release_out(env, out_op_id, oraw, rc == 0);
     return rc;
@@ -604,14 +626,15 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epPairStart(
     jbyte *tr, *rr, *nr, *pr, *oraw;
     size_t tl, rl, nl, pl, olen;
     jboolean tc;
-    const uint8_t *tp = acquire_in(env, token, &tr, &tl, &tc);
-    const uint8_t *rp = acquire_in(env, role, &rr, &rl, NULL);
-    const uint8_t *np = acquire_in(env, name, &nr, &nl, NULL);
-    const uint8_t *pp = acquire_in(env, platform, &pr, &pl, NULL);
-    uint8_t *op = acquire_out(env, out_op_id, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_ep_pair_start(
+    bool ok = true;
+    const uint8_t *tp = acquire_in(env, token, &tr, &tl, &tc, &ok);
+    const uint8_t *rp = acquire_in(env, role, &rr, &rl, NULL, &ok);
+    const uint8_t *np = acquire_in(env, name, &nr, &nl, NULL, &ok);
+    const uint8_t *pp = acquire_in(env, platform, &pr, &pl, NULL, &ok);
+    uint8_t *op = acquire_out(env, out_op_id, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_pair_start(
         (uint64_t)ep, tp, tl, rp, rl, np, nl, pp, pl,
-        (uint64_t)timeout_ms, (uint64_t)now_secs, (uint64_t)now_ns, op, olen));
+        (uint64_t)timeout_ms, (uint64_t)now_secs, (uint64_t)now_ns, op, olen)) : BP_ERR_INTERNAL;
     release_secret_in(env, token, tr, tl, tc);
     release_in(env, role, rr);
     release_in(env, name, nr);
@@ -645,8 +668,9 @@ Java_ai_opencode_server_p2p_BloodP2pNative_epPoll(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *oraw;
     size_t olen;
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_ep_poll((uint64_t)ep, op, olen));
+    bool ok = true;
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_ep_poll((uint64_t)ep, op, olen)) : BP_ERR_INTERNAL;
     release_out(env, out, oraw, rc > 0);
     return rc;
 }
@@ -670,9 +694,10 @@ Java_ai_opencode_server_p2p_BloodP2pNative_pairTokenParse(
     jbyte *ir, *oraw;
     size_t il, olen;
     jboolean ic;
-    const uint8_t *ip = acquire_in(env, input, &ir, &il, &ic);
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_pair_token_parse(ip, il, op, olen));
+    bool ok = true;
+    const uint8_t *ip = acquire_in(env, input, &ir, &il, &ic, &ok);
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_pair_token_parse(ip, il, op, olen)) : BP_ERR_INTERNAL;
     release_secret_in(env, input, ir, il, ic);
     release_out(env, out, oraw, rc > 0);
     return rc;
@@ -686,9 +711,10 @@ Java_ai_opencode_server_p2p_BloodP2pNative_pairTokenDerive(
     jbyte *tr, *oraw;
     size_t tl, olen;
     jboolean tc;
-    const uint8_t *tp = acquire_in(env, token, &tr, &tl, &tc);
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_pair_token_derive(tp, tl, op, olen));
+    bool ok = true;
+    const uint8_t *tp = acquire_in(env, token, &tr, &tl, &tc, &ok);
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_pair_token_derive(tp, tl, op, olen)) : BP_ERR_INTERNAL;
     release_secret_in(env, token, tr, tl, tc);
     release_out(env, out, oraw, rc > 0);
     return rc;
@@ -702,15 +728,16 @@ Java_ai_opencode_server_p2p_BloodP2pNative_pairRecordVerify(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *lr, *hr, *sr;
     size_t ll, hl, sl;
-    const uint8_t *lp = acquire_in(env, lookup_pub, &lr, &ll, NULL);
-    const uint8_t *hp = acquire_in(env, host_peer_id, &hr, &hl, NULL);
-    const uint8_t *sp = acquire_in(env, sig, &sr, &sl, NULL);
-    int32_t rc = g_lib.bp_pair_record_verify(
-        (uint8_t)sig_alg, lp, ll, (uint64_t)seq, (uint8_t)status, hp, hl, sp, sl);
+    bool ok = true;
+    const uint8_t *lp = acquire_in(env, lookup_pub, &lr, &ll, NULL, &ok);
+    const uint8_t *hp = acquire_in(env, host_peer_id, &hr, &hl, NULL, &ok);
+    const uint8_t *sp = acquire_in(env, sig, &sr, &sl, NULL, &ok);
+    int32_t rc = ok ? g_lib.bp_pair_record_verify(
+        (uint8_t)sig_alg, lp, ll, (uint64_t)seq, (uint8_t)status, hp, hl, sp, sl) : BP_ERR_INTERNAL;
     release_in(env, lookup_pub, lr);
     release_in(env, host_peer_id, hr);
     release_in(env, sig, sr);
-    if (g_lib.blood_last_trap_code() != 0 || rc == 0) return BP_ERR_INTERNAL;
+    if (!ok || g_lib.blood_last_trap_code() != 0 || rc == 0) return BP_ERR_INTERNAL;
     return (jint)rc;
 }
 
@@ -724,15 +751,16 @@ Java_ai_opencode_server_p2p_BloodP2pNative_pairJoinerStart(
     jbyte *kr, *sr, *rr, *nr, *pr, *r64r, *oraw;
     size_t kl, sl, rl, nl, pl, r64l, olen;
     jboolean kc, sc, r64c;
-    const uint8_t *kp = acquire_in(env, keys, &kr, &kl, &kc);
-    const uint8_t *sp = acquire_in(env, client_seed, &sr, &sl, &sc);
-    const uint8_t *rp = acquire_in(env, role, &rr, &rl, NULL);
-    const uint8_t *np = acquire_in(env, name, &nr, &nl, NULL);
-    const uint8_t *pp = acquire_in(env, platform, &pr, &pl, NULL);
-    const uint8_t *r64p = acquire_in(env, rand64, &r64r, &r64l, &r64c);
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_pair_joiner_start(
-        kp, kl, sp, sl, rp, rl, np, nl, pp, pl, r64p, r64l, op, olen));
+    bool ok = true;
+    const uint8_t *kp = acquire_in(env, keys, &kr, &kl, &kc, &ok);
+    const uint8_t *sp = acquire_in(env, client_seed, &sr, &sl, &sc, &ok);
+    const uint8_t *rp = acquire_in(env, role, &rr, &rl, NULL, &ok);
+    const uint8_t *np = acquire_in(env, name, &nr, &nl, NULL, &ok);
+    const uint8_t *pp = acquire_in(env, platform, &pr, &pl, NULL, &ok);
+    const uint8_t *r64p = acquire_in(env, rand64, &r64r, &r64l, &r64c, &ok);
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_pair_joiner_start(
+        kp, kl, sp, sl, rp, rl, np, nl, pp, pl, r64p, r64l, op, olen)) : BP_ERR_INTERNAL;
     release_secret_in(env, keys, kr, kl, kc);
     release_secret_in(env, client_seed, sr, sl, sc);
     release_in(env, role, rr);
@@ -751,10 +779,11 @@ Java_ai_opencode_server_p2p_BloodP2pNative_pairJoinerFinish(
     if (!ensure_thread_entered()) return BP_ERR_INTERNAL;
     jbyte *rr, *hr, *oraw;
     size_t rl, hl, olen;
-    const uint8_t *rp = acquire_in(env, resp_frame, &rr, &rl, NULL);
-    const uint8_t *hp = acquire_in(env, expected_host_peer_id, &hr, &hl, NULL);
-    uint8_t *op = acquire_out(env, out, &oraw, &olen);
-    jint rc = guard_trap(g_lib.bp_pair_joiner_finish((uint64_t)joiner, rp, rl, hp, hl, op, olen));
+    bool ok = true;
+    const uint8_t *rp = acquire_in(env, resp_frame, &rr, &rl, NULL, &ok);
+    const uint8_t *hp = acquire_in(env, expected_host_peer_id, &hr, &hl, NULL, &ok);
+    uint8_t *op = acquire_out(env, out, &oraw, &olen, &ok);
+    jint rc = ok ? guard_trap(g_lib.bp_pair_joiner_finish((uint64_t)joiner, rp, rl, hp, hl, op, olen)) : BP_ERR_INTERNAL;
     release_in(env, resp_frame, rr);
     release_in(env, expected_host_peer_id, hr);
     release_out(env, out, oraw, rc > 0);

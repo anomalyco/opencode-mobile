@@ -102,7 +102,7 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
         val enrolled = try {
             p2pClient.pair(link.code, link.relays, P2pClient.defaultDeviceName())
         } catch (error: P2pError) {
-            if (candidates.isEmpty() || !error.allowsHttpFallback) {
+            if (candidates.isEmpty() || link.isLoopback || !error.allowsHttpFallback) {
                 throw p2pPairingFailure(error)
             }
             null
@@ -114,7 +114,7 @@ internal suspend fun requestRedeemPairing(link: OpenCodePairingLink): OpenCodeSe
                 password = "",
                 name = link.name,
                 reportedHostname = enrolled.serverName?.trim()?.ifEmpty { null },
-                p2pServerPub = enrolled.serverPeerIdHex,
+                p2pPeerId = enrolled.serverPeerIdHex,
                 p2pRelays = enrolled.relayURLs,
                 p2pDeviceID = enrolled.deviceID,
             )
