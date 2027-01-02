@@ -6,6 +6,7 @@
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [{ "pattern": "notify.opencode.ai", "custom_domain": true }],
   "vars": {
     "APNS_TOPIC": "ai.opencode.mobilecode",
     "APNS_TEAM_ID": "5NZ4Q7NXJ4",

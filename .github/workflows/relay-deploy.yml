@@ -126,14 +126,26 @@ jobs:
     steps:
       - name: Check that registration answers
         env:
-          HOST: ${{ github.ref_name == 'production' && 'opencode-notify-relay.anomalyco.workers.dev' || 'notify.dev.opencode.ai' }}
+          # Space-separated hosts. Production checks the custom domain and the older workers.dev host
+          # that stays enabled during the dual-stack transition.
+          HOSTS: ${{ github.ref_name == 'production' && 'notify.opencode.ai opencode-notify-relay.anomalyco.workers.dev' || 'notify.dev.opencode.ai' }}
         run: |
           # Empty input must be rejected by the v2 validator; this doesn't register a phone or send a push.
-          for attempt in 1 2 3 4 5; do
-            code=$(curl --silent --show-error --max-time 10 --output "$RUNNER_TEMP/check.json" --write-out '%{http_code}' \
-              -H 'Content-Type: application/json' --data '{}' "https://$HOST/v2/register") || code=000
-            if test "$code" = 400 && jq -e '.error == "invalid_request"' "$RUNNER_TEMP/check.json" >/dev/null; then exit 0; fi
-            test "$attempt" = 5 || sleep 5
+          for host in $HOSTS; do
+            verified=false
+            for attempt in 1 2 3 4 5; do
+              body="$RUNNER_TEMP/check-$host.json"
+              rm -f "$body"
+              code=$(curl --silent --show-error --max-time 10 --output "$body" --write-out '%{http_code}' \
+                -H 'Content-Type: application/json' --data '{}' "https://$host/v2/register") || code=000
+              if test "$code" = 400 && jq -e '.error == "invalid_request"' "$body" >/dev/null 2>&1; then
+                verified=true
+                break
+              fi
+              test "$attempt" = 5 || sleep 5
+            done
+            if test "$verified" != true; then
+              echo "Could not verify v2 registration on $host." >&2
+              exit 1
+            fi
           done
-          echo "Could not verify v2 registration on $HOST." >&2
-          exit 1
